@@ -30,8 +30,8 @@
 
 | | |
 |---|---|
-| ![Вход](docs/screenshots/01_auth.png) 01 — вход | ![Вид](docs/screenshots/02_today.png) 02 — «Вид» (сцена и лента) |
-| ![Окна](docs/screenshots/03_places.png) 03 — «Окна» (места) | ![Детали](docs/screenshots/04_detail.png) 04 — детали места |
+| ![Вход](docs/screenshots/01_auth.png) 01 — вход | ![Вид](docs/screenshots/02_today.png) 02 — «Вид»: можно проветривать весь день |
+| ![Окна](docs/screenshots/03_places.png) 03 — «Окна» (места) | ![Детали](docs/screenshots/04_detail.png) 04 — детали места, выбран час 14:00 |
 | ![Сравнить](docs/screenshots/05_compare.png) 05 — «Сравнить» | ![Тёмная тема](docs/screenshots/06_dark.png) 06 — тёмная тема |
 
 ## Демо-видео
