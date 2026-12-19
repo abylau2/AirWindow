@@ -27,7 +27,14 @@ data class PlaceEditUiState(
     val snackbar: UiText? = null,
     val savedDone: Boolean = false,
     val discardConfirmed: Boolean = false,
+    val hour: Float = 12f,
 ) {
+    val canSave: Boolean
+        get() = form.name.isNotBlank() &&
+            form.lat.trim().replace(',', '.').toDoubleOrNull() != null &&
+            form.lon.trim().replace(',', '.').toDoubleOrNull() != null &&
+            !isSaving
+
     val isDirty: Boolean
         get() = form != initialForm
 }

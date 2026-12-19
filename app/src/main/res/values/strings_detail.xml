@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pd_stat_caption">%1$s · %2$s · %3$s</string>
+    <string name="pd_who_above">В %1$s раза выше нормы ВОЗ · индекс AQI %2$d</string>
+    <string name="pd_who_above_no_aqi">В %1$s раза выше нормы ВОЗ</string>
+    <string name="pd_who_within">В пределах нормы ВОЗ · индекс AQI %1$d</string>
+    <string name="pd_who_within_no_aqi">В пределах нормы ВОЗ</string>
+    <string name="pd_notify_row">Сообщать, когда можно открыть окно</string>
+    <string name="pd_hours_title">По часам</string>
+    <string name="pd_more_cd">Ещё</string>
+    <string name="pd_delete_title">Закрыть окно «%1$s» навсегда?</string>
+    <string name="pd_delete_text">Место удалится с фасада и из облака, напоминания для него выключатся. Вернуть не получится.</string>
+    <string name="pd_keep">Оставить</string>
+    <string name="pd_place_meta">%1$s · %2$s</string>
+</resources>

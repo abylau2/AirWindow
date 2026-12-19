@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_heading">Видно ли сегодня\nгоры?</string>
+    <string name="auth_subheading">Подскажем, когда открыть окно</string>
+    <string name="auth_tab_sign_in">Вход</string>
+    <string name="auth_tab_sign_up">Регистрация</string>
+    <string name="auth_scene_cd">Анимация суток над городом: небо меняется от ночи к дню</string>
+    <string name="auth_ticker_format">%1$02d:00 · %2$s</string>
+    <string name="auth_ticker_hidden">гор не видно</string>
+    <string name="auth_ticker_hazy">горы в дымке</string>
+    <string name="auth_ticker_open">форточку можно открыть</string>
+    <string name="compare_verdict_more">В %1$s чистого воздуха на %2$s больше</string>
+    <plurals name="compare_hours_amount">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часа</item>
+        <item quantity="many">%d часов</item>
+        <item quantity="other">%d часа</item>
+    </plurals>
+    <plurals name="compare_clean_hours">
+        <item quantity="one">%d чистый час</item>
+        <item quantity="few">%d чистых часа</item>
+        <item quantity="many">%d чистых часов</item>
+        <item quantity="other">%d чистых часа</item>
+    </plurals>
+    <string name="compare_caption">%1$s · %2$s · %3$s</string>
+    <string name="compare_caption_no_value">%1$s · %2$s</string>
+    <string name="compare_scene_cd">%1$s, %2$s</string>
+    <string name="compare_hour_label">%1$02d</string>
+    <string name="compare_pick_label">Место</string>
+    <string name="settings_footer_data">Данные о воздухе: Open-Meteo (CC BY 4.0)</string>
+    <string name="settings_footer_font">Шрифт Onest (SIL OFL)</string>
+    <string name="settings_row_metric">Показатель</string>
+</resources>

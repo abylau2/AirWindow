@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AirWindow</string>
-    <string name="app_tagline">Когда сегодня в Алматы можно открыть окно</string>
 
     <!-- Navigation -->
-    <string name="nav_today">Сегодня</string>
-    <string name="nav_places">Места</string>
+    <string name="nav_today">Вид</string>
+    <string name="nav_places">Окна</string>
     <string name="nav_compare">Сравнить</string>
     <string name="nav_settings">Настройки</string>
 
@@ -13,7 +12,6 @@
     <string name="action_retry">Повторить</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_delete">Удалить</string>
-    <string name="action_save">Сохранить</string>
     <string name="action_edit">Редактировать</string>
     <string name="action_back">Назад</string>
     <string name="action_open_settings">Открыть настройки</string>
@@ -28,7 +26,6 @@
     <string name="action_refresh">Обновить</string>
     <string name="action_more_details">Подробнее о часах</string>
     <string name="action_hide_details">Скрыть подробности</string>
-    <string name="action_delete_place_cd">Удалить место</string>
     <string name="action_switch_place_cd">Выбрать место</string>
 
     <!-- Units & Metrics -->
@@ -38,14 +35,10 @@
     <string name="unit_aqi">AQI</string>
 
     <!-- Auth -->
-    <string name="auth_title_sign_in">Вход в AirWindow</string>
-    <string name="auth_title_sign_up">Создать аккаунт</string>
     <string name="auth_email">Эл. почта</string>
     <string name="auth_password">Пароль</string>
     <string name="auth_submit_sign_in">Войти</string>
     <string name="auth_submit_sign_up">Создать аккаунт</string>
-    <string name="auth_switch_to_sign_up">Нет аккаунта? Регистрация</string>
-    <string name="auth_switch_to_sign_in">Уже есть аккаунт? Войти</string>
     <string name="auth_err_empty_email">Введите электронную почту</string>
     <string name="auth_err_invalid_email">Некорректный адрес почты</string>
     <string name="auth_err_short_password">Минимум 6 символов</string>
@@ -63,83 +56,37 @@
     <string name="today_empty_text">Например, дом или офис в Алматы — мы найдём чистые часы для проветривания.</string>
     <string name="today_status_offline_cache">Нет сети. Данные от %1$s</string>
     <string name="today_status_stale">Данные устарели (от %1$s)</string>
-    <string name="today_updated_at">Обновлено %1$s</string>
-    <string name="today_now_below">Сейчас %1$s %2$s — в пределах вашего лимита %3$s</string>
-    <string name="today_now_above">Сейчас %1$s %2$s — выше вашего лимита %3$s</string>
-    <string name="today_now_no_data">Сейчас нет данных по этой точке</string>
-    <string name="today_secondary_aqi">US AQI %1$d</string>
-    <string name="today_secondary_pm25">PM2.5 %1$s µg/m³</string>
-    <string name="today_window_active_title">Окно открыто сейчас, до %1$s</string>
-    <string name="today_window_upcoming_title">Ближайшее окно</string>
-    <string name="today_window_detail">%1$s–%2$s · %3$d ч · до %4$s %5$s</string>
-    <string name="today_window_none_title">Окон сегодня нет</string>
     <string name="today_window_none_text">При лимите %1$s %2$s окон на ближайшие 24 часа нет. Самый чистый час — %3$s (%4$s %2$s).</string>
     <string name="today_window_all_null">Нет данных по этой точке</string>
-    <string name="today_slider_label">Что для вас чистый воздух: до %1$s %2$s</string>
-    <string name="today_strip_legend_open">Открыто</string>
-    <string name="today_strip_legend_closed">Закрыто (выше лимита)</string>
-    <string name="today_strip_now">сейчас</string>
-    <string name="today_strip_cd">Окна проветривания: открыто %1$d ч, ближайшее окно %2$s</string>
-    <string name="today_strip_cd_none">Окна проветривания: в ближайшие 24 часа подходящих окон нет</string>
-    <string name="today_selected_hour">%1$s · %2$s µg/m³ · US AQI %3$s</string>
-    <string name="today_fact_open">Открыто часов</string>
-    <string name="today_fact_longest">Самое длинное</string>
-    <string name="today_fact_cleanest">Самый чистый час</string>
-    <string name="today_fact_gaps">Нет данных: %1$d ч</string>
     <string name="today_dash">—</string>
-    <string name="today_hour_value">%1$d ч</string>
     <string name="today_place_picker_title">Выберите место</string>
 
     <!-- Places -->
-    <string name="places_title">Мои места</string>
-    <string name="places_empty_title">Мест пока нет</string>
     <string name="places_empty_text">Сохраните дом, офис или школу, чтобы видеть окна для каждой точки.</string>
     <string name="places_coords">%1$.3f, %2$.3f</string>
-    <string name="places_notify_on">Уведомления включены</string>
-    <string name="places_notify_off">Уведомления выключены</string>
     <string name="places_deleted">Место удалено</string>
 
     <!-- Confirm dialogs -->
-    <string name="dialog_delete_title">Удалить «%1$s»?</string>
-    <string name="dialog_delete_text">Настройки уведомлений и сохранённый прогноз для этого места будут потеряны.</string>
     <string name="dialog_sign_out_title">Выйти из аккаунта?</string>
     <string name="dialog_sign_out_text">Вы уверены, что хотите выйти? Для возврата к вашим местам понадобится войти снова.</string>
     <string name="dialog_sign_out_confirm">Выйти</string>
     <string name="dialog_sign_out_dismiss">Остаться</string>
-    <string name="dialog_discard_title">Отменить изменения?</string>
-    <string name="dialog_discard_text">Несохранённые правки будут потеряны.</string>
-    <string name="dialog_discard_confirm">Отменить</string>
-    <string name="dialog_discard_dismiss">Продолжить</string>
 
     <!-- Place Detail -->
     <string name="detail_title">О месте</string>
     <string name="detail_deleted_title">Это место удалено</string>
     <string name="detail_deleted_text">Возможно, оно было удалено на другом устройстве.</string>
-    <string name="detail_notify_title">Уведомлять об окнах</string>
-    <string name="detail_notify_subtitle">Напомним, когда воздух станет ниже вашего лимита</string>
     <string name="detail_notify_denied">Без разрешения мы не сможем сообщить об окне</string>
     <string name="detail_notify_turned_off">Уведомления выключены</string>
     <string name="detail_notify_turned_on">Уведомления включены</string>
     <string name="detail_rationale_title">Зачем нужны уведомления</string>
     <string name="detail_rationale_text">Мы отправим уведомление, когда у вас откроется окно проветривания. Без разрешения этого не получится.</string>
-    <string name="detail_coords_label">Координаты</string>
-    <string name="detail_district_label">Район</string>
     <string name="detail_district_custom">Своя точка</string>
-    <string name="detail_hour_open">Открыто</string>
-    <string name="detail_hour_closed">Закрыто</string>
-    <string name="detail_hour_missing">Нет данных</string>
-    <string name="detail_windows_list_title">Все окна на 24 ч</string>
-    <string name="detail_no_windows">Подходящих окон нет при текущем лимите</string>
 
     <!-- Place Edit -->
-    <string name="edit_title_add">Новое место</string>
-    <string name="edit_title_edit">Редактировать место</string>
     <string name="edit_field_name">Название</string>
-    <string name="edit_field_name_hint">Например: Дом, Офис, Школа</string>
     <string name="edit_field_lat">Широта</string>
     <string name="edit_field_lon">Долгота</string>
-    <string name="edit_presets_title">Пресеты районов Алматы</string>
-    <string name="edit_my_location">Моё местоположение</string>
     <string name="edit_location_rationale_title">Доступ к геолокации</string>
     <string name="edit_location_rationale_text">Нужен только чтобы подставить координаты этой точки. Вы всегда можете выбрать район вручную.</string>
     <string name="edit_location_denied">Без доступа к геолокации выберите район из списка или введите координаты вручную.</string>
@@ -153,10 +100,6 @@
     <string name="compare_title">Сравнение мест</string>
     <string name="compare_empty_title">Нужно минимум два места</string>
     <string name="compare_empty_text">Добавьте, например, «Центр» и «Медеу», чтобы увидеть разницу между городом и горами.</string>
-    <string name="compare_place_a">Первое место</string>
-    <string name="compare_place_b">Второе место</string>
-    <string name="compare_summary">%1$d ч открыто · макс %2$d ч · мин %3$s %4$s</string>
-    <string name="compare_delta_more">На %1$d ч больше чистого воздуха в «%2$s»</string>
     <string name="compare_delta_equal">Одинаковое количество чистых часов (%1$d ч)</string>
 
     <!-- Settings -->
@@ -165,7 +108,6 @@
     <string name="settings_section_appearance">Оформление</string>
     <string name="settings_section_quiet">Тихие часы (для уведомлений)</string>
     <string name="settings_section_account">Аккаунт</string>
-    <string name="settings_metric_title">Показатель</string>
     <string name="settings_limit_pm25">Лимит PM2.5: до %1$s µg/m³</string>
     <string name="settings_limit_aqi">Лимит US AQI: до %1$d</string>
     <string name="settings_theme_system">Системная</string>
@@ -177,7 +119,6 @@
     <string name="settings_quiet_increase">Увеличить на 1 час</string>
     <string name="settings_account_signed_in">Вы вошли как %1$s</string>
     <string name="settings_sign_out">Выйти из аккаунта</string>
-    <string name="settings_data_source">Источник прогноза: Open-Meteo (CC BY 4.0)</string>
 
     <!-- Notifications -->
     <string name="notif_channel_name">Окна проветривания</string>
@@ -185,4 +126,39 @@
     <string name="notif_window_title">Окно откроется в %1$s</string>
     <string name="notif_window_title_now">Окно открыто сейчас</string>
     <string name="notif_window_body">%1$s · до %2$s · до %3$s %4$s</string>
+
+    <!-- Дизайн v3 «Вид из окна» -->
+    <string name="ribbon_title">Воздух по часам</string>
+    <string name="ribbon_legend_open">можно</string>
+    <string name="ribbon_legend_dirty">грязно</string>
+    <string name="ribbon_now">сейчас</string>
+    <string name="ribbon_who">ВОЗ</string>
+    <string name="ribbon_limit">порог</string>
+    <string name="ribbon_cd">Воздух по часам. Выбрано: %1$s. Чистых часов: %2$d. Порог %3$d</string>
+    <string name="ribbon_action_next_window">Следующее окно</string>
+    <string name="ribbon_action_prev_window">Предыдущее окно</string>
+    <string name="ribbon_action_limit_up">Порог +1</string>
+    <string name="ribbon_action_limit_down">Порог −1</string>
+    <string name="ribbon_hint">Тяните по столбикам — время, синюю ручку — порог</string>
+    <string name="compare_strip_title">Чистые часы по местам</string>
+    <string name="compare_strip_legend_open">чище %1$d</string>
+    <string name="compare_strip_legend_dirty">грязнее</string>
+    <string name="compare_strip_hours">%1$d ч</string>
+    <string name="timeline_sunrise">Рассвет %1$s</string>
+    <string name="timeline_sunset">Закат %1$s</string>
+    <string name="timeline_window">Окно %1$s–%2$s</string>
+    <string name="timeline_can_open">можно</string>
+    <string name="timeline_no_data">нет данных</string>
+    <string name="air_word_clean">Чисто</string>
+    <string name="air_word_moderate">Умеренно</string>
+    <string name="air_word_hazy">Мутно</string>
+    <string name="air_word_dirty">Грязно</string>
+    <string name="air_word_very_dirty">Очень грязно</string>
+    <string name="scene_cd">Вид на горы, %1$s, %2$s, %3$s</string>
+    <plurals name="hours_count">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часа</item>
+        <item quantity="many">%d часов</item>
+        <item quantity="other">%d часа</item>
+    </plurals>
 </resources>

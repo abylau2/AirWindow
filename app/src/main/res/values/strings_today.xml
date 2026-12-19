@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_label_now">СЕЙЧАС · %1$s</string>
+    <string name="today_label_hour">В %1$s</string>
+    <string name="today_pill_open">%1$s · можно открыть</string>
+    <string name="today_answer_now">Сейчас можно проветрить</string>
+    <string name="today_answer_at">Открыть окно можно в %1$s</string>
+    <string name="today_answer_none">Сегодня окна лучше не открывать</string>
+    <string name="today_answer_all_day">Весь день</string>
+    <string name="today_answer_range">%1$s–%2$s</string>
+    <string name="today_answer_sub">%1$d ч · до %2$s %3$s</string>
+    <string name="today_summary_clean">Чистого воздуха %1$s из 24</string>
+    <string name="today_loading_sky">Смотрю на небо…</string>
+    <string name="today_footer_updated">Обновлено %1$s · данные Open-Meteo</string>
+</resources>

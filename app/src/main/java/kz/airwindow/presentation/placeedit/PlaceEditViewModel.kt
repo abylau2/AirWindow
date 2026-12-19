@@ -23,6 +23,7 @@ import kz.airwindow.presentation.components.UiText
 import kz.airwindow.presentation.components.toUiText
 import kz.airwindow.presentation.navigation.Route
 import java.time.Clock
+import java.time.LocalTime
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -47,6 +48,7 @@ class PlaceEditViewModel @Inject constructor(
         PlaceEditUiState(
             isEditing = editingId != null,
             isLoading = editingId != null,
+            hour = LocalTime.now(clock).let { it.hour + it.minute / 60f },
         ),
     )
     val state: StateFlow<PlaceEditUiState> = _state.asStateFlow()

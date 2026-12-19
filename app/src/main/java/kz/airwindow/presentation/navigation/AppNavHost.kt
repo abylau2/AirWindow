@@ -6,9 +6,12 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.Landscape
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Window
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -23,7 +26,10 @@ import androidx.navigation.navArgument
 import kz.airwindow.domain.model.AuthState
 import kz.airwindow.presentation.auth.AuthRoute
 import kz.airwindow.presentation.compare.CompareRoute
-import kz.airwindow.presentation.components.AirBottomBar
+import kz.airwindow.R
+import kz.airwindow.presentation.components.scene.FloatingNavBar
+import kz.airwindow.presentation.components.scene.FloatingNavItem
+import kz.airwindow.presentation.components.scene.filmGrain
 import kz.airwindow.presentation.placedetail.PlaceDetailRoute
 import kz.airwindow.presentation.placeedit.PlaceEditRoute
 import kz.airwindow.presentation.places.PlacesRoute
@@ -58,20 +64,13 @@ fun AppNavHost(authState: AuthState) {
         }
     }
 
-    Scaffold(
-        bottomBar = {
-            if (currentRoute in topLevelRoutes) {
-                AirBottomBar(
-                    currentRoute = currentRoute,
-                    onNavigate = ::navigateTab,
-                )
-            }
-        },
-    ) { innerPadding ->
+    // Плавающее меню лежит поверх контента (DESIGN.md §5.2): экраны-вкладки сами оставляют снизу
+    // Sizes.floatingBarClearance, поэтому Scaffold со слотом bottomBar здесь не нужен.
+    Box(modifier = Modifier.fillMaxSize().filmGrain()) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
+            modifier = Modifier.fillMaxSize(),
             enterTransition = { fadeIn() },
             exitTransition = { fadeOut() },
         ) {
@@ -97,6 +96,7 @@ fun AppNavHost(authState: AuthState) {
                 PlacesRoute(
                     onOpenPlace = { id -> navController.navigate(Route.PlaceDetail.of(id)) },
                     onAddPlace = { navController.navigate(Route.PlaceEdit.of(null)) },
+                    onEditPlace = { id -> navController.navigate(Route.PlaceEdit.of(id)) },
                 )
             }
 
@@ -153,6 +153,19 @@ fun AppNavHost(authState: AuthState) {
                     onSaved = { navController.popBackStack() },
                 )
             }
+        }
+        if (currentRoute in topLevelRoutes) {
+            FloatingNavBar(
+                items = listOf(
+                    FloatingNavItem(Route.Today.path, R.string.nav_today, Icons.Outlined.Landscape),
+                    FloatingNavItem(Route.Places.path, R.string.nav_places, Icons.Outlined.Window),
+                    FloatingNavItem(Route.Compare.path, R.string.nav_compare, Icons.AutoMirrored.Outlined.CompareArrows),
+                    FloatingNavItem(Route.Settings.path, R.string.nav_settings, Icons.Outlined.Settings),
+                ),
+                currentRoute = currentRoute,
+                onNavigate = ::navigateTab,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 }

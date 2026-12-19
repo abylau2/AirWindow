@@ -15,7 +15,14 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kz.airwindow.domain.model.Place
+import kz.airwindow.domain.model.UserSettings
+import kz.airwindow.domain.usecase.air.ComputeWindowsUseCase
+import kz.airwindow.domain.usecase.air.ObserveForecastUseCase
 import kz.airwindow.domain.usecase.place.DeletePlaceUseCase
+import kz.airwindow.domain.usecase.settings.ObserveSettingsUseCase
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import kz.airwindow.domain.usecase.place.ObservePlacesUseCase
 import kz.airwindow.presentation.places.PlacesContent
 import kz.airwindow.presentation.places.PlacesEvent
@@ -35,6 +42,19 @@ class PlacesViewModelTest {
     private val observePlaces: ObservePlacesUseCase = mockk()
     private val deletePlace: DeletePlaceUseCase = mockk()
 
+    private val observeForecast: ObserveForecastUseCase = mockk()
+    private val observeSettings: ObserveSettingsUseCase = mockk()
+    private val clock: Clock = Clock.fixed(Instant.parse("2026-01-01T07:00:00Z"), ZoneId.of("Asia/Almaty"))
+
+    private fun newVm() = PlacesViewModel(
+        observePlaces,
+        deletePlace,
+        observeForecast,
+        ComputeWindowsUseCase(),
+        observeSettings,
+        clock,
+    )
+
     private val samplePlace = Place(
         id = "p1",
         name = "Дом",
@@ -48,6 +68,8 @@ class PlacesViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        every { observeForecast(any()) } returns flowOf(emptyList())
+        every { observeSettings() } returns flowOf(UserSettings())
     }
 
     @After
@@ -58,7 +80,7 @@ class PlacesViewModelTest {
     @Test
     fun `emits Empty when list is empty`() = runTest {
         every { observePlaces() } returns flowOf(emptyList())
-        val vm = PlacesViewModel(observePlaces, deletePlace)
+        val vm = newVm()
 
         vm.state.test {
             assertEquals(PlacesContent.Loading, awaitItem().content)
@@ -70,13 +92,13 @@ class PlacesViewModelTest {
     @Test
     fun `emits Data when places are returned`() = runTest {
         every { observePlaces() } returns flowOf(listOf(samplePlace))
-        val vm = PlacesViewModel(observePlaces, deletePlace)
+        val vm = newVm()
 
         vm.state.test {
             assertEquals(PlacesContent.Loading, awaitItem().content)
             val data = awaitItem().content as PlacesContent.Data
-            assertEquals(1, data.places.size)
-            assertEquals("Дом", data.places.first().name)
+            assertEquals(1, data.tiles.size)
+            assertEquals("Дом", data.tiles.first().place.name)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -84,7 +106,7 @@ class PlacesViewModelTest {
     @Test
     fun `emits Error when flow throws`() = runTest {
         every { observePlaces() } returns flow { throw IOException("boom") }
-        val vm = PlacesViewModel(observePlaces, deletePlace)
+        val vm = newVm()
 
         vm.state.test {
             assertEquals(PlacesContent.Loading, awaitItem().content)
@@ -97,7 +119,7 @@ class PlacesViewModelTest {
     fun `ask delete sets dialog target and confirm invokes deletePlace`() = runTest {
         every { observePlaces() } returns flowOf(listOf(samplePlace))
         coEvery { deletePlace("p1") } returns Result.success(Unit)
-        val vm = PlacesViewModel(observePlaces, deletePlace)
+        val vm = newVm()
 
         vm.state.test {
             awaitItem() // Loading

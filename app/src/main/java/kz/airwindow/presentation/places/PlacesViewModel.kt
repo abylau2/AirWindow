@@ -15,7 +15,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kz.airwindow.R
+import kz.airwindow.domain.model.HourPoint
 import kz.airwindow.domain.model.Place
+import kz.airwindow.domain.model.UserSettings
+import kz.airwindow.domain.usecase.air.ComputeWindowsUseCase
+import kz.airwindow.domain.usecase.air.ObserveForecastUseCase
+import kz.airwindow.domain.usecase.settings.ObserveSettingsUseCase
+import kz.airwindow.presentation.components.scene.pm25FromAqi
+import kotlinx.coroutines.flow.flowOf
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 import kz.airwindow.domain.usecase.place.DeletePlaceUseCase
 import kz.airwindow.domain.usecase.place.ObservePlacesUseCase
 import kz.airwindow.presentation.components.UiText
@@ -27,6 +37,10 @@ import javax.inject.Inject
 class PlacesViewModel @Inject constructor(
     observePlaces: ObservePlacesUseCase,
     private val deletePlace: DeletePlaceUseCase,
+    observeForecast: ObserveForecastUseCase,
+    computeWindows: ComputeWindowsUseCase,
+    observeSettings: ObserveSettingsUseCase,
+    clock: Clock,
 ) : ViewModel() {
 
     private val retry = MutableStateFlow(0)
@@ -35,9 +49,27 @@ class PlacesViewModel @Inject constructor(
     val state: StateFlow<PlacesUiState> = retry
         .flatMapLatest {
             observePlaces()
-                .map<List<Place>, PlacesContent> { list ->
-                    if (list.isEmpty()) PlacesContent.Empty
-                    else PlacesContent.Data(list)
+                .flatMapLatest { list ->
+                    if (list.isEmpty()) {
+                        flowOf<PlacesContent>(PlacesContent.Empty)
+                    } else {
+                        val forecasts = list.map { place ->
+                            observeForecast(place.id)
+                                .catch { emit(emptyList()) }
+                                .map { hours -> place to hours }
+                        }
+                        combine(combine(forecasts) { it.toList() }, observeSettings()) { pairs, settings ->
+                            val now = LocalDateTime.now(clock)
+                            val tiles = pairs.map { (place, hours) ->
+                                buildTile(place, hours, settings, now, computeWindows)
+                            }
+                            PlacesContent.Data(
+                                tiles = tiles,
+                                hour = now.hour + now.minute / 60f,
+                                cleanest = tiles.filter { it.value != null }.minByOrNull { it.value ?: Double.MAX_VALUE },
+                            )
+                        }
+                    }
                 }
                 .catch { err -> emit(PlacesContent.Error(err.toUiText())) }
         }
@@ -77,6 +109,31 @@ class PlacesViewModel @Inject constructor(
                 },
             )
         }
+    }
+
+    private fun buildTile(
+        place: Place,
+        hours: List<HourPoint>,
+        settings: UserSettings,
+        now: LocalDateTime,
+        computeWindows: ComputeWindowsUseCase,
+    ): PlaceTile {
+        val metric = settings.metric
+        val current = hours.firstOrNull { it.time == now.truncatedTo(ChronoUnit.HOURS) }
+        val pm25 = current?.pm25 ?: pm25FromAqi(current?.usAqi)
+        val status = if (hours.isEmpty()) {
+            TileStatus.Unknown
+        } else {
+            val result = computeWindows(hours, metric, settings.activeLimit, now)
+            val openNow = result.windows.firstOrNull { it.contains(now) }
+            val next = result.next
+            when {
+                openNow != null -> TileStatus.OpenUntil(openNow.endExclusive.toLocalTime())
+                next != null -> TileStatus.OpensAt(next.start.toLocalTime())
+                else -> TileStatus.ClosedToday
+            }
+        }
+        return PlaceTile(place, metric, current?.valueFor(metric), pm25, status)
     }
 
     private data class LocalUi(

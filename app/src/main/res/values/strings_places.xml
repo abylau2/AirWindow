@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="places_v3_title">Окна</string>
+    <string name="places_v3_cleanest_prefix">Сейчас чище всего:\u0020</string>
+    <string name="places_v3_value_pm25">%1$s мкг/м³</string>
+    <string name="places_v3_value_aqi">AQI %1$s</string>
+    <string name="places_v3_open_until">Можно до %1$s</string>
+    <string name="places_v3_opens_at">Окно с %1$s</string>
+    <string name="places_v3_closed_today">Сегодня закрыто</string>
+    <string name="places_v3_add_window">Новое окно</string>
+    <string name="places_v3_menu_edit">Изменить</string>
+    <string name="places_v3_menu_delete">Удалить</string>
+    <string name="places_v3_empty_title">Добавьте первое окно</string>
+    <string name="places_v3_tile_cd">Окно «%1$s»</string>
+    <string name="places_v3_delete_title">Закрыть окно «%1$s» навсегда?</string>
+    <string name="places_v3_delete_text">Место удалится с фасада и из облака, напоминания для него выключатся. Вернуть не получится.</string>
+    <string name="places_v3_delete_confirm">Удалить</string>
+    <string name="places_v3_delete_dismiss">Оставить</string>
+
+    <string name="placeedit_v3_close">Закрыть</string>
+    <string name="placeedit_v3_save">Сохранить</string>
+    <string name="placeedit_v3_label_new">НОВОЕ ОКНО</string>
+    <string name="placeedit_v3_label_edit">ИЗМЕНИТЬ ОКНО</string>
+    <string name="placeedit_v3_no_name">Без названия</string>
+    <string name="placeedit_v3_where">Куда смотрит окно</string>
+    <string name="placeedit_v3_coords_title">Координаты</string>
+    <string name="placeedit_v3_detect">Определить</string>
+    <string name="placeedit_v3_coords_pill">%1$s, %2$s</string>
+    <string name="placeedit_v3_district_pill">%1$s · %2$s</string>
+    <string name="placeedit_v3_discard_title">Закрыть без сохранения?</string>
+    <string name="placeedit_v3_discard_text">Изменения пропадут.</string>
+    <string name="placeedit_v3_discard_confirm">Закрыть</string>
+    <string name="placeedit_v3_discard_dismiss">Продолжить</string>
+</resources>
