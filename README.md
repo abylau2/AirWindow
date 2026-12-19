@@ -36,12 +36,13 @@
 
 ## Демо-видео
 
-2-минутное демо основного сценария (`airwindow-demo.mp4` — в релизе `v1.0`):
-https://github.com/abylau2/AirWindow/releases/tag/v1.0
+Демо основного сценария (2:35): https://github.com/abylau2/AirWindow/releases/download/v1.0/airwindow-demo.mov
+
+Все файлы релиза (видео и APK): https://github.com/abylau2/AirWindow/releases/tag/v1.0
 
 ## Скачать APK
 
-Debug APK: https://github.com/abylau2/AirWindow/releases/tag/v1.0
+Debug APK: https://github.com/abylau2/AirWindow/releases/download/v1.0/AirWindow-debug.apk
 
 Сборка локально:
 
