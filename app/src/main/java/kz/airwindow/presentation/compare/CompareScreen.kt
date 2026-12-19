@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CompareArrows
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -81,7 +81,7 @@ fun CompareScreen(
         when (val content = state.content) {
             CompareContent.Loading -> LoadingState(Modifier.padding(padding))
             CompareContent.NotEnoughPlaces -> EmptyState(
-                icon = Icons.Outlined.CompareArrows,
+                icon = Icons.AutoMirrored.Outlined.CompareArrows,
                 title = stringResource(R.string.compare_empty_title),
                 text = stringResource(R.string.compare_empty_text),
                 actionLabel = stringResource(R.string.action_add_place),

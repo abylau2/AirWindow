@@ -45,20 +45,21 @@ fun AppError.toUiText(): UiText = when (this) {
 }
 
 object AirFormat {
-    private val timeFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-    private val hourFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("HH", Locale.getDefault())
-    private val dateFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, d MMMM", Locale("ru"))
     private val almatyZone: ZoneId = ZoneId.of("Asia/Almaty")
 
-    fun time(dateTime: LocalDateTime): String = dateTime.format(timeFmt)
+    fun time(dateTime: LocalDateTime): String =
+        dateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
 
     fun timeFromEpochMs(epochMs: Long): String =
-        LocalDateTime.ofInstant(Instant.ofEpochMilli(epochMs), almatyZone).format(timeFmt)
+        LocalDateTime.ofInstant(Instant.ofEpochMilli(epochMs), almatyZone)
+            .format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
 
-    fun hour(dateTime: LocalDateTime): String = dateTime.format(hourFmt)
+    fun hour(dateTime: LocalDateTime): String =
+        dateTime.format(DateTimeFormatter.ofPattern("HH", Locale.getDefault()))
 
     fun shortDate(dateTime: LocalDateTime): String =
-        dateTime.format(dateFmt).replaceFirstChar { it.uppercase() }
+        dateTime.format(DateTimeFormatter.ofPattern("EEE, d MMMM", Locale("ru")))
+            .replaceFirstChar { it.uppercase() }
 
     fun metricValue(value: Double, metric: Metric): String = when (metric) {
         Metric.PM25 -> if (value % 1.0 == 0.0) value.toInt().toString()

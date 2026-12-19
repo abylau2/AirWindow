@@ -270,7 +270,7 @@ private fun QuietHourRow(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Remove,
-                    contentDescription = stringResource(R.string.action_back),
+                    contentDescription = stringResource(R.string.settings_quiet_decrease),
                 )
             }
             IconButton(
@@ -279,7 +279,7 @@ private fun QuietHourRow(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
-                    contentDescription = stringResource(R.string.action_add_place),
+                    contentDescription = stringResource(R.string.settings_quiet_increase),
                 )
             }
         }

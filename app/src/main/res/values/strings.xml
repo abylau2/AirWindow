@@ -36,7 +36,6 @@
     <string name="metric_us_aqi">US AQI</string>
     <string name="unit_pm25">µg/m³</string>
     <string name="unit_aqi">AQI</string>
-    <string name="unit_hours_short">ч</string>
 
     <!-- Auth -->
     <string name="auth_title_sign_in">Вход в AirWindow</string>
@@ -57,8 +56,6 @@
     <!-- Errors -->
     <string name="err_no_network">Нет сети</string>
     <string name="err_load_forecast">Не удалось загрузить прогноз</string>
-    <string name="err_load_places">Не удалось загрузить места</string>
-    <string name="err_load_place">Не удалось открыть место</string>
     <string name="err_unknown">Что-то пошло не так</string>
 
     <!-- Today -->
@@ -92,7 +89,6 @@
     <string name="today_dash">—</string>
     <string name="today_hour_value">%1$d ч</string>
     <string name="today_place_picker_title">Выберите место</string>
-    <string name="today_next_window_banner">Следующее окно: %1$s–%2$s</string>
 
     <!-- Places -->
     <string name="places_title">Мои места</string>
@@ -102,7 +98,6 @@
     <string name="places_notify_on">Уведомления включены</string>
     <string name="places_notify_off">Уведомления выключены</string>
     <string name="places_deleted">Место удалено</string>
-    <string name="places_saved">Место сохранено</string>
 
     <!-- Confirm dialogs -->
     <string name="dialog_delete_title">Удалить «%1$s»?</string>
@@ -127,7 +122,6 @@
     <string name="detail_notify_turned_on">Уведомления включены</string>
     <string name="detail_rationale_title">Зачем нужны уведомления</string>
     <string name="detail_rationale_text">Мы отправим уведомление, когда у вас откроется окно проветривания. Без разрешения этого не получится.</string>
-    <string name="detail_hourly_title">Почасовой прогноз (24 ч)</string>
     <string name="detail_coords_label">Координаты</string>
     <string name="detail_district_label">Район</string>
     <string name="detail_district_custom">Своя точка</string>
@@ -179,6 +173,8 @@
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_quiet_from">Начало тихих часов: %1$s</string>
     <string name="settings_quiet_to">Конец тихих часов: %1$s</string>
+    <string name="settings_quiet_decrease">Уменьшить на 1 час</string>
+    <string name="settings_quiet_increase">Увеличить на 1 час</string>
     <string name="settings_account_signed_in">Вы вошли как %1$s</string>
     <string name="settings_sign_out">Выйти из аккаунта</string>
     <string name="settings_data_source">Источник прогноза: Open-Meteo (CC BY 4.0)</string>

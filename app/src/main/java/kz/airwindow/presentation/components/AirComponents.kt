@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
-import androidx.compose.material.icons.outlined.CompareArrows
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -285,7 +285,7 @@ fun AirBottomBar(
         val items = listOf(
             Triple(Route.Today.path, R.string.nav_today, Icons.Outlined.Window),
             Triple(Route.Places.path, R.string.nav_places, Icons.Outlined.LocationOn),
-            Triple(Route.Compare.path, R.string.nav_compare, Icons.Outlined.CompareArrows),
+            Triple(Route.Compare.path, R.string.nav_compare, Icons.AutoMirrored.Outlined.CompareArrows),
             Triple(Route.Settings.path, R.string.nav_settings, Icons.Outlined.Settings),
         )
         items.forEach { (route, labelRes, icon) ->

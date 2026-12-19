@@ -22,7 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddLocationAlt
 import androidx.compose.material.icons.outlined.ArrowDropDown
-import androidx.compose.material.icons.outlined.CompareArrows
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -486,7 +486,7 @@ private fun TodayFooterActions(
             shape = MaterialTheme.shapes.medium,
         ) {
             Icon(
-                imageVector = Icons.Outlined.CompareArrows,
+                imageVector = Icons.AutoMirrored.Outlined.CompareArrows,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
             )
