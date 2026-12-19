@@ -45,11 +45,11 @@
 
 ## Демо-видео
 
-Новое демо со всеми функциями (3:02): совет «сколько проветривать», лента часов и порог, ближайшие дни, место по ссылке 2ГИС и на карте, сравнение, тёмная тема, виджет — [docs/demo/airwindow-demo.mp4](docs/demo/airwindow-demo.mp4) (файл в релизе: https://github.com/abylau2/AirWindow/releases/download/v1.0/airwindow-demo-full.mp4)
+Демо со всеми функциями (3:02), смотреть в браузере: https://drive.google.com/file/d/1FAfcN2zGLUruVVxznqEDAh_fXXzVKTGg/view?usp=share_link
 
-Первое демо основного сценария (2:35), смотреть в браузере: https://drive.google.com/file/d/18y_woXoOiUyEk4-nSup2XyQQ4gWlAhqe/view?usp=share_link
+В видео: совет «сколько проветривать», лента часов и порог, ближайшие дни, новое место по ссылке 2ГИС и на карте, сравнение, тёмная тема, виджет.
 
-Тот же файл в релизе GitHub (скачать): https://github.com/abylau2/AirWindow/releases/download/v1.0/airwindow-demo.mov
+Тот же файл в репозитории: [docs/demo/airwindow-demo.mp4](docs/demo/airwindow-demo.mp4), в релизе GitHub (скачать): https://github.com/abylau2/AirWindow/releases/download/v1.0/airwindow-demo-full.mp4
 
 Все файлы релиза (видео и APK): https://github.com/abylau2/AirWindow/releases/tag/v1.0
 
