@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidPlace(data) {
+      return data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 40
+        && data.lat is number
+        && data.lat >= -90
+        && data.lat <= 90
+        && data.lon is number
+        && data.lon >= -180
+        && data.lon <= 180
+        && data.notify is bool;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    match /users/{uid}/places/{placeId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidPlace(request.resource.data);
+    }
+
+    match /users/{uid}/tokens/{token} {
+      allow read, write: if isOwner(uid);
+    }
+  }
+}
