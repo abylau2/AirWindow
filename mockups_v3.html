@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirWindow — макеты v3 «Вид из окна»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Onest, system-ui, sans-serif; background: #DCE1E7; color: #141A22; -webkit-font-smoothing: antialiased; }
+  .page-head { max-width: 1240px; margin: 32px auto 8px; padding: 0 24px; }
+  .page-head h1 { font-weight: 400; font-size: 28px; letter-spacing: 0; }
+  .page-head p { color: #4C5664; margin-top: 6px; font-size: 15px; line-height: 1.5; max-width: 760px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 36px 28px; justify-content: center; max-width: 1240px; margin: 24px auto 64px; padding: 0 24px; }
+  figure { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  figcaption { font-size: 13px; color: #4C5664; text-align: center; max-width: 340px; line-height: 1.45; }
+  figcaption b { color: #141A22; font-weight: 500; }
+
+  .ms { font-family: 'Material Symbols Outlined'; font-size: 24px; line-height: 1; font-weight: normal; font-style: normal; display: inline-block; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: 'liga'; user-select: none; }
+
+  /* ---------- phone shell ---------- */
+  .phone {
+    --primary:#2F6FDB; --onPrimary:#FFFFFF; --pc:#DCE7FF; --onPc:#0A2A63;
+    --tert:#8C6B45; --tc:#F1E4D3; --onTc:#3A2A16;
+    --surface:#F7F8FA; --scl:#F0F2F5; --sc:#E9ECF0; --sch:#E1E5EA;
+    --on:#141A22; --onv:#5A6472; --ov:#D3D8E0; --outline:#7B8592; --error:#B3261E; --scrim: rgba(8,12,18,.42);
+    width: 360px; height: 780px; border-radius: 40px; background: #0B0D10; padding: 9px; position: relative;
+    box-shadow: 0 30px 60px -30px rgba(10,20,40,.45);
+  }
+  .phone.dark {
+    --primary:#8DB4FF; --onPrimary:#0A2A63; --pc:#1C3F86; --onPc:#DCE7FF;
+    --tert:#C9A77F; --tc:#3D3022; --onTc:#F1E4D3;
+    --surface:#0E1116; --scl:#161A20; --sc:#1C2129; --sch:#252B34;
+    --on:#E3E7EE; --onv:#9AA4B2; --ov:#2A313B; --outline:#5E6878; --error:#F2B8B5; --scrim: rgba(0,0,0,.6);
+  }
+  .display { width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: var(--surface); color: var(--on); display: flex; flex-direction: column; position: relative; }
+  .statusbar { height: 34px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 13px; font-weight: 500; color: var(--on); }
+  .statusbar .ms { font-size: 16px; margin-left: 4px; }
+  .punch { position: absolute; top: 18px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: #000; z-index: 5; }
+  .content { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .content::-webkit-scrollbar { display: none; }
+
+  /* ---------- top app bar ---------- */
+  .tab { height: 56px; display: flex; align-items: center; padding: 0 4px 0 4px; gap: 2px; flex: none; }
+  .tab .title { font-size: 22px; font-weight: 400; flex: 1; padding-left: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab .title.withnav { padding-left: 4px; }
+  .icon-btn { width: 48px; height: 48px; border-radius: 24px; border: 0; background: none; color: var(--onv); display: grid; place-items: center; cursor: pointer; }
+  .icon-btn:hover { background: color-mix(in srgb, var(--on) 8%, transparent); }
+  .place-switch { display: inline-flex; align-items: center; gap: 2px; font-size: 22px; font-weight: 400; color: var(--on); background: none; border: 0; padding: 8px 8px 8px 12px; border-radius: 12px; cursor: pointer; font-family: inherit; }
+  .place-switch .ms { color: var(--onv); }
+
+  /* ---------- scene ---------- */
+  .scene { display: block; width: 100%; }
+  .scene-wrap { padding: 0 16px; }
+  .scene-wrap canvas { height: 232px; border-radius: 28px; }
+
+  /* ---------- answer block ---------- */
+  .answer { padding: 14px 24px 4px; }
+  .a-title { font-size: 16px; color: var(--onv); min-height: 22px; }
+  .a-time { font-size: 40px; font-weight: 300; line-height: 46px; margin-top: 2px; color: var(--primary); font-feature-settings: "tnum"; letter-spacing: 0; transition: color .2s; }
+  .a-time.smog { color: var(--tert); }
+  .a-sub { font-size: 15px; color: var(--onv); margin-top: 4px; line-height: 21px; min-height: 21px; }
+  .a-now { font-size: 15px; color: var(--on); margin-top: 10px; }
+  .a-now b { font-weight: 500; }
+  .a-now .smogword { color: var(--tert); font-weight: 500; }
+
+  .btn { height: 40px; border-radius: 20px; padding: 0 20px 0 16px; border: 0; font: 500 14px Onest, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .btn .ms { font-size: 18px; }
+  .btn.tonal { background: var(--pc); color: var(--onPc); }
+  .btn.filled { background: var(--primary); color: var(--onPrimary); width: 100%; justify-content: center; height: 48px; border-radius: 24px; font-size: 15px; }
+  .btn.text { background: none; color: var(--primary); padding: 0 12px; }
+  .btn.outlined { background: none; color: var(--primary); border: 1px solid var(--outline); }
+
+  /* ---------- ribbon ---------- */
+  .ribbon-card { margin: 16px 16px 0; background: var(--scl); border-radius: 20px; padding: 8px 4px 6px; }
+  .ribbon { display: block; width: 100%; height: 170px; touch-action: none; cursor: crosshair; }
+  .ribbon-hint { font-size: 12px; color: var(--onv); padding: 2px 12px 4px; }
+  .summary { padding: 12px 24px 0; font-size: 15px; color: var(--on); }
+  .row-link { display: flex; align-items: center; justify-content: space-between; margin: 8px 12px 0; padding: 12px; border-radius: 12px; color: var(--primary); font-weight: 500; font-size: 14px; cursor: pointer; }
+  .foot { padding: 6px 24px 20px; font-size: 12px; color: var(--onv); }
+
+  /* ---------- nav bar ---------- */
+  .navbar { height: 80px; flex: none; background: var(--sc); display: flex; justify-content: space-around; align-items: flex-start; padding-top: 12px; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--onv); width: 80px; }
+  .nav-item .pill { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+  .nav-item.on { color: var(--on); }
+  .nav-item.on .pill { background: var(--pc); color: var(--onPc); }
+
+  /* ---------- facade ---------- */
+  .lead { padding: 4px 20px 12px; font-size: 15px; color: var(--onv); line-height: 21px; }
+  .lead b { color: var(--on); font-weight: 500; }
+  .facade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; padding: 0 16px 24px; }
+  .tile canvas { height: 176px; border-radius: 22px; }
+  .tile .t-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding: 0 4px; }
+  .tile .t-name { font-size: 16px; font-weight: 500; }
+  .tile .t-val { font-size: 16px; }
+  .tile .t-sub { font-size: 13px; color: var(--onv); padding: 0 4px; margin-top: 2px; }
+  .tile .t-sub.open { color: var(--primary); }
+  .tile.add .frame { height: 176px; border-radius: 22px; border: 1.5px dashed var(--outline); display: grid; place-items: center; color: var(--onv); }
+  .tile.add .frame div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; }
+  .tile.add .frame .ms { font-size: 28px; }
+
+  /* ---------- detail ---------- */
+  .detail-scene canvas { height: 210px; border-radius: 26px; }
+  .stat-line { padding: 14px 24px 0; }
+  .stat-big { font-size: 40px; font-weight: 300; letter-spacing: -0.03em; }
+  .stat-big small { font-size: 15px; color: var(--onv); font-weight: 400; margin-left: 6px; }
+  .stat-sub { font-size: 14px; color: var(--onv); margin-top: 2px; }
+  .list-item { display: flex; align-items: center; gap: 16px; padding: 12px 24px; min-height: 72px; }
+  .list-item .li-text { flex: 1; }
+  .li-head { font-size: 16px; }
+  .li-sup { font-size: 14px; color: var(--onv); margin-top: 2px; line-height: 20px; }
+  .switch { width: 52px; height: 32px; border-radius: 16px; background: var(--primary); position: relative; flex: none; }
+  .switch::after { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 12px; background: var(--onPrimary); top: 4px; right: 4px; }
+  .switch.off { background: var(--sch); border: 2px solid var(--outline); }
+  .switch.off::after { width: 16px; height: 16px; background: var(--outline); top: 6px; left: 6px; right: auto; }
+  .section-title { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px 8px; font-size: 16px; font-weight: 500; }
+  .seg { display: flex; margin: 0 24px 8px; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; height: 40px; }
+  .seg div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--on); }
+  .seg div + div { border-left: 1px solid var(--outline); }
+  .seg div.on { background: var(--pc); color: var(--onPc); }
+  .seg .ms { font-size: 18px; }
+  .hours { padding: 0 12px 24px; }
+  .hour-row { display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-feature-settings: "tnum"; }
+  .hour-row .h { width: 64px; color: var(--onv); }
+  .hour-row .v { flex: 1; }
+  .hour-row .w { font-size: 13px; color: var(--onv); }
+  .hour-row.open { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+  .hour-row.open .w { color: var(--primary); font-weight: 500; }
+
+  /* ---------- compare ---------- */
+  .fields2 { display: flex; gap: 12px; padding: 4px 16px 0; }
+  .field { position: relative; border: 1px solid var(--outline); border-radius: 6px; height: 56px; display: flex; align-items: center; padding: 0 8px 0 14px; flex: 1; font-size: 16px; justify-content: space-between; }
+  .field label { position: absolute; top: -9px; left: 10px; padding: 0 4px; background: var(--surface); font-size: 12px; color: var(--onv); }
+  .field .ms { color: var(--onv); }
+  .field.error { border-color: var(--error); border-width: 2px; }
+  .field.error label { color: var(--error); }
+  .field.focus { border-color: var(--primary); border-width: 2px; }
+  .field.focus label { color: var(--primary); }
+  .helper { font-size: 12px; padding: 4px 16px 0; color: var(--error); }
+  .verdict { padding: 18px 24px 4px; font-size: 22px; line-height: 28px; }
+  .verdict b { font-weight: 400; color: var(--primary); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px 0; }
+  .pair canvas { height: 200px; border-radius: 22px; }
+  .pair .cap { font-size: 14px; margin-top: 6px; padding: 0 4px; }
+  .pair .cap span { color: var(--onv); }
+  .legend { display: flex; gap: 16px; padding: 4px 12px 2px; font-size: 12px; color: var(--onv); align-items: center; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--tert); margin-right: 6px; vertical-align: middle; }
+  .legend i.b { border-top: 2px dashed var(--primary); }
+
+  /* ---------- auth ---------- */
+  .auth-hero { position: relative; height: 330px; flex: none; }
+  .auth-hero canvas { height: 330px; }
+  .auth-hero .h { position: absolute; left: 24px; right: 24px; bottom: 24px; color: #fff; }
+  .auth-hero .h div:first-child { font-size: 30px; line-height: 36px; font-weight: 400; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+  .auth-hero .h div:last-child { font-size: 15px; opacity: .9; margin-top: 6px; }
+  .auth-hero .brand { position: absolute; top: 12px; left: 24px; color: #fff; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 6px; opacity: .95; }
+  .auth-form { padding: 24px 24px 0; display: flex; flex-direction: column; gap: 18px; }
+  .auth-form .field { flex: none; }
+
+  /* ---------- edit ---------- */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { height: 32px; border-radius: 8px; border: 1px solid var(--outline); padding: 0 14px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--on); white-space: nowrap; cursor: pointer; flex: none; }
+  .chip.on { background: var(--pc); color: var(--onPc); border-color: var(--pc); }
+  .chip.on .ms { font-size: 18px; }
+  .label-sm { font-size: 14px; font-weight: 500; color: var(--onv); padding: 18px 20px 8px; }
+  .edit-scene canvas { height: 150px; border-radius: 22px; }
+  .edit-scene .cap { font-size: 13px; color: var(--onv); padding: 8px 6px 0; }
+
+  /* ---------- dialog ---------- */
+  .scrim { position: absolute; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 10; padding: 24px; }
+  .dialog { background: var(--sc); border-radius: 28px; padding: 24px; width: 100%; }
+  .dialog .d-title { font-size: 24px; line-height: 32px; }
+  .dialog .d-text { font-size: 14px; line-height: 20px; color: var(--onv); margin-top: 16px; }
+  .dialog .d-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+  .dialog .btn.text.danger { color: var(--error); }
+  .dialog canvas { height: 120px; border-radius: 18px; margin-bottom: 16px; }
+
+  .snackbar { position: absolute; left: 12px; right: 12px; bottom: 92px; background: #2B3138; color: #EEF1F5; border-radius: 6px; padding: 14px 16px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+  .snackbar span:last-child { color: #8DB4FF; font-weight: 500; }
+  .phone.dark .snackbar { background: #E3E7EE; color: #141A22; }
+  .phone.dark .snackbar span:last-child { color: #2F6FDB; }
+
+  /* ---------- v3.1: full-bleed hero, sheet, ambient ---------- */
+  .display { background: linear-gradient(180deg, color-mix(in srgb, var(--ambient, var(--surface)) 22%, var(--surface)) 0px, var(--surface) 460px); transition: background .4s; }
+  .hero { position: relative; height: 430px; overflow: hidden; margin-bottom: -32px; }
+  .hero.short { height: 330px; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+  .hero .overlay { position: absolute; top: 0; left: 0; right: 0; background: linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,0)); padding-bottom: 18px; }
+  .hero .overlay .statusbar, .hero .overlay .place-switch, .hero .overlay .place-switch .ms, .hero .overlay .icon-btn, .hero .overlay .title { color: #fff; }
+  .hero-meta { position: absolute; left: 22px; bottom: 50px; color: #fff; text-shadow: 0 1px 16px rgba(0,0,0,.25); }
+  .hm-when { font-size: 13px; font-weight: 500; opacity: .85; letter-spacing: .02em; }
+  .hm-val { font-size: 84px; font-weight: 300; line-height: 84px; letter-spacing: -0.045em; font-feature-settings: "tnum"; margin-left: -4px; }
+  .hm-val small { font-size: 15px; font-weight: 400; letter-spacing: 0; margin-left: 6px; opacity: .85; }
+  .hm-word { font-size: 17px; font-weight: 500; margin-top: 2px; }
+  .sheet { position: relative; border-radius: 28px 28px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--ambient, var(--surface)) 10%, var(--surface)) 0, var(--surface) 260px); padding-top: 6px; box-shadow: 0 -8px 24px -12px rgba(0,0,0,.25); }
+  .sheet::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 2px; background: var(--outline); opacity: .4; margin: 6px auto 4px; }
+  .sheet .a-now { display: none; }
+  .navbar { background: color-mix(in srgb, var(--ambient, var(--sc)) 8%, var(--sc)); }
+  .a-time { letter-spacing: -0.03em; font-size: 46px; line-height: 52px; font-feature-settings: normal; }
+  .hm-val { font-feature-settings: normal; }
+  .hero { height: 380px; }
+  .stat-big, .tab .title, .place-switch, .verdict, .d-title, .auth-hero .h div:first-child { letter-spacing: -0.015em; }
+  .tile .t-name, .tile .t-val { letter-spacing: -0.01em; }
+
+  /* ---------- v3.2: edit / delete / permission ---------- */
+  .hero.tall { height: 780px; margin: 0; }
+  .hm-name { font-size: 52px; font-weight: 300; line-height: 58px; letter-spacing: -0.035em; min-height: 58px; max-width: 290px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hm-name.empty { opacity: .45; }
+  .save-btn { background: rgba(255,255,255,.95); color: #0A2A63; height: 36px; padding: 0 16px; margin-right: 8px; transition: opacity .2s, background .2s; }
+  .save-btn:disabled { background: rgba(255,255,255,.22); color: rgba(255,255,255,.75); cursor: default; }
+  .picks { display: flex; gap: 10px; overflow-x: auto; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .picks::-webkit-scrollbar { display: none; }
+  .pick { flex: none; width: 104px; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font-family: inherit; color: var(--on); scroll-snap-align: start; }
+  .pick canvas { height: 116px; border-radius: 18px; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s, transform .25s cubic-bezier(.2,.9,.3,1.3); }
+  .pick.on canvas { outline-color: var(--primary); transform: scale(1.0); }
+  .pick:not(.on) canvas { transform: scale(.94); }
+  .pick .p-name { display: block; font-size: 14px; font-weight: 500; margin-top: 6px; padding-left: 4px; }
+  .pick .p-val { display: block; font-size: 12px; color: var(--onv); padding-left: 4px; }
+  .pick.on .p-name { color: var(--primary); }
+  .field.in input { border: 0; outline: 0; background: none; font: 400 16px Onest, sans-serif; color: var(--on); width: 100%; height: 100%; }
+  .coords-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 6px 4px; font-size: 14px; font-weight: 500; color: var(--onv); }
+  .coords-head .btn { height: 36px; }
+  .helper { min-height: 18px; transition: opacity .2s; }
+  .dialog.media { padding: 0; overflow: hidden; }
+  .d-media { position: relative; }
+  .dialog.media canvas { height: 150px; border-radius: 0; margin: 0; }
+  .d-chip { position: absolute; left: 14px; bottom: 12px; background: rgba(10,14,20,.55); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 500; }
+  .d-body { padding: 20px 24px 20px; }
+  .btn.danger-filled { background: var(--error); color: var(--surface); padding: 0 18px 0 14px; }
+  .scrim.bottom { align-items: end; padding: 0; }
+  .bsheet { background: var(--surface); width: 100%; border-radius: 28px 28px 0 0; padding: 10px 20px 26px; display: flex; flex-direction: column; animation: up .5s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes up { from { transform: translateY(40%); opacity: 0; } }
+  .bsheet .handle { width: 32px; height: 4px; border-radius: 2px; background: var(--outline); opacity: .45; margin: 0 auto 14px; }
+  .bsheet .d-title { font-size: 26px; line-height: 32px; margin-top: 18px; }
+  .bsheet .d-text { font-size: 15px; line-height: 21px; color: var(--onv); margin-top: 8px; }
+  .notif-demo { position: relative; border-radius: 22px; overflow: hidden; }
+  .notif-demo canvas { height: 196px; border-radius: 22px; }
+  .notif { position: absolute; left: 12px; right: 12px; top: 12px; background: rgba(250,251,253,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 18px; padding: 10px 14px 10px; color: #141A22; box-shadow: 0 8px 24px rgba(0,0,0,.18); animation: notif 5.5s cubic-bezier(.2,.9,.3,1) infinite; }
+  @keyframes notif { 0% { transform: translateY(-130%); } 12%, 78% { transform: translateY(0); } 92%, 100% { transform: translateY(-130%); } }
+  .n-head { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #5A6472; }
+  .n-ic { width: 18px; height: 18px; border-radius: 9px; background: #2F6FDB; color: #fff; display: grid; place-items: center; }
+  .n-ic .ms { font-size: 12px; }
+  .n-title { font-size: 14.5px; font-weight: 600; margin-top: 4px; }
+  .n-text { font-size: 13px; color: #3A4452; margin-top: 1px; }
+  .n-actions { display: flex; gap: 18px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: #2F6FDB; }
+  .ribbon[data-ribbon*=","] { height: 124px; }
+
+  /* ---------- v3.3: характер ---------- */
+  /* плёночное зерно поверх всего — тактильность вместо «стерильного» пластика */
+  .display::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .phone.dark .display::after { opacity: .10; }
+  .scrim { z-index: 10; }
+
+  /* плавающее стеклянное меню */
+  .navbar { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 66px; border-radius: 33px; padding: 0 6px; align-items: center;
+    background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(22px) saturate(1.7); -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: 0 12px 30px -12px rgba(10,25,50,.35), inset 0 0 0 1px color-mix(in srgb, var(--on) 7%, transparent); z-index: 5; }
+  .nav-item { gap: 2px; font-size: 11px; }
+  .nav-item .pill { width: 56px; height: 30px; transition: background .25s, width .3s cubic-bezier(.2,.9,.3,1.3); }
+  .nav-item.on .pill { width: 64px; background: var(--primary); color: var(--onPrimary); }
+  .display:has(.navbar) .content { padding-bottom: 92px; }
+
+  /* стеклянный лист: картинка просвечивает сквозь верх */
+  .sheet { background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, var(--ambient, var(--surface)) 12%, var(--surface)) 74%, transparent) 0, var(--surface) 150px);
+    backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5); box-shadow: 0 -1px 0 rgba(255,255,255,.35) inset, 0 -10px 30px -14px rgba(0,0,0,.35); }
+
+  /* статус на картинке — стеклянная пилюля */
+  .hm-word { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; font-size: 14px;
+    background: rgba(255,255,255,.18); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); text-shadow: none; }
+  .hm-word::before { content: ""; width: 8px; height: 8px; border-radius: 4px; background: var(--hm-dot, #fff); box-shadow: 0 0 10px var(--hm-dot, #fff); }
+  .hm-val.tick { animation: tick .38s cubic-bezier(.2,.9,.3,1.25); }
+  @keyframes tick { from { transform: translateY(14px); opacity: .2; filter: blur(3px); } }
+  .a-time.tick { animation: tick .38s cubic-bezier(.2,.9,.3,1.25); }
+
+  /* ответ: значок окна + крупнее время */
+  .a-title { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--on); }
+  .a-title::before { content: "window"; font-family: 'Material Symbols Outlined'; font-size: 18px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--pc); color: var(--onPc); flex: none; }
+  .a-time { font-size: 54px; line-height: 60px; margin-top: 6px; letter-spacing: -0.04em; }
+
+  /* карточки с глубиной и светлой кромкой */
+  .ribbon-card { border-radius: 26px; padding: 12px 6px 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--ambient, var(--scl)) 10%, var(--scl)), var(--scl));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent), 0 8px 22px -16px rgba(10,25,50,.5); }
+  .phone.dark .ribbon-card { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 22px -16px rgba(0,0,0,.8); }
+  .row-link { margin: 12px 16px 0; padding: 14px 14px 14px 18px; border-radius: 20px; background: var(--scl); color: var(--on); font-weight: 500; }
+  .row-link .ms { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; background: var(--primary); color: var(--onPrimary); font-size: 20px; transition: transform .25s; }
+  .row-link:hover .ms { transform: translateX(3px) rotate(-8deg); }
+  .btn.tonal { height: 48px; border-radius: 24px; padding: 0 22px 0 8px; font-size: 15px; }
+  .btn.tonal .ms { width: 34px; height: 34px; border-radius: 17px; background: var(--primary); color: var(--onPrimary); display: grid; place-items: center; font-size: 18px; }
+  .btn { transition: transform .15s; } .btn:active { transform: scale(.96); }
+
+  /* фасад: окна с глубиной, наклон под пальцем */
+  .facade { perspective: 900px; gap: 18px 14px; }
+  .tile canvas { border-radius: 26px; box-shadow: 0 14px 26px -16px rgba(10,25,50,.55), 0 0 0 1px color-mix(in srgb, var(--on) 6%, transparent); transition: transform .35s cubic-bezier(.2,.9,.3,1.2); }
+  .tile:hover canvas { transform: rotateX(6deg) rotateY(-5deg) translateY(-3px); }
+  .tile.add .frame { border-radius: 26px; border-width: 2px; background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--on) 3%, transparent) 10px 20px); }
+  .tile .t-sub.open::before { content: "● "; font-size: 9px; vertical-align: 2px; }
+
+  /* поля — заполненные, мягкие */
+  .field { border: 0; background: var(--scl); border-radius: 16px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on) 8%, transparent); align-items: flex-end; padding-bottom: 9px; transition: box-shadow .2s, background .2s; }
+  .field label { top: 7px; left: 14px; padding: 0; background: none; }
+  .field.focus { box-shadow: inset 0 0 0 2px var(--primary); background: color-mix(in srgb, var(--primary) 5%, var(--scl)); }
+  .field.error { box-shadow: inset 0 0 0 2px var(--error); background: color-mix(in srgb, var(--error) 6%, var(--scl)); }
+  .field:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
+  .field.error:focus-within { box-shadow: inset 0 0 0 2px var(--error); }
+  .field.in input { height: auto; }
+  .fields2 .field { flex: 1; }
+  .auth-form .field { height: 58px; }
+
+  /* вход: кнопка с глубиной */
+  .btn.filled { box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--primary) 80%, transparent); }
+
+  /* ---------- v3.4: вход ---------- */
+  .auth-bg { position: absolute; top: 0; left: 0; width: 100%; height: 560px; }
+  #auth .display { background: linear-gradient(180deg, #0E1A33 0, #0E1A33 520px, var(--surface) 700px); }
+  .auth-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: linear-gradient(180deg, rgba(0,0,0,.3), transparent); padding-bottom: 20px; }
+  .auth-top .statusbar { color: #fff; }
+  .brand2 { display: flex; align-items: center; gap: 9px; padding: 10px 22px 0; color: #fff; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .logo { width: 26px; height: 26px; }
+  .auth-hero2 { position: absolute; left: 22px; right: 22px; top: 96px; z-index: 2; color: #fff; }
+  .auth-hero2 h1 { font-size: 46px; line-height: 48px; font-weight: 400; letter-spacing: -0.045em; margin-top: 16px; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+  .auth-hero2 p { font-size: 15px; line-height: 21px; opacity: .88; margin-top: 12px; max-width: 280px; }
+  .ticker { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums;
+    background: rgba(255,255,255,.16); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .ticker .sep { opacity: .55; }
+  .t-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--tick-dot, #E3B57E); box-shadow: 0 0 10px var(--tick-dot, #E3B57E); transition: background .3s, box-shadow .3s; }
+  .auth-card { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 3; border-radius: 30px; padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 12px;
+    background: color-mix(in srgb, var(--surface) 80%, transparent); backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6);
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6); }
+  .auth-card .field { height: 58px; flex: none; background: color-mix(in srgb, var(--scl) 75%, transparent); }
+  .seg2 { position: relative; display: flex; height: 44px; border-radius: 22px; background: color-mix(in srgb, var(--on) 7%, transparent); padding: 4px; font-size: 14px; font-weight: 500; }
+  .seg2 div { flex: 1; display: grid; place-items: center; position: relative; z-index: 1; color: var(--onv); cursor: pointer; }
+  .seg2 div.on { color: var(--on); }
+  .seg2 i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 18px; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,.12); transition: transform .35s cubic-bezier(.2,.9,.3,1.2); }
+  .seg2.reg i { transform: translateX(100%); }
+  .auth-card .btn.filled { margin-top: 2px; }
+  .auth-card .forgot { align-self: center; height: 34px; color: var(--onv); font-weight: 500; }
+
+  /* ---------- v3.4: по часам ---------- */
+  .hours { padding: 0 16px 28px; }
+  .hr { display: grid; grid-template-columns: 10px 58px 1fr 92px; align-items: center; height: 40px; column-gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; position: relative; }
+  .hr-sky { align-self: stretch; width: 6px; justify-self: center; }
+  .hr:first-child .hr-sky, .hr-first .hr-sky { border-radius: 3px 3px 0 0; }
+  .hr-t { color: var(--onv); font-size: 13.5px; }
+  .hr.now .hr-t { color: var(--on); font-weight: 600; }
+  .hr-bar { position: relative; height: 22px; display: flex; align-items: center; }
+  .hr-bar i { display: block; height: 100%; border-radius: 7px; background: color-mix(in srgb, var(--tert) 34%, transparent); min-width: 22px; transition: width .4s cubic-bezier(.2,.9,.3,1.2), background .3s; }
+  .hr-bar b { font-weight: 500; margin-left: 8px; font-size: 13.5px; }
+  .hr-w { text-align: right; font-size: 12.5px; color: var(--onv); }
+  .hr.ok .hr-bar i { background: var(--primary); }
+  .hr.ok .hr-w { color: var(--primary); font-weight: 600; }
+  .hr.ok::before { content: ""; position: absolute; left: 24px; right: -6px; top: 0; bottom: 0; background: color-mix(in srgb, var(--primary) 8%, transparent); z-index: -1; }
+  .hr.ok.run-a::before { top: 2px; border-radius: 14px 14px 0 0; } .hr.ok.run-b::before { bottom: 2px; border-radius: 0 0 14px 14px; } .hr.ok.run-a.run-b::before { border-radius: 14px; }
+  .hours { position: relative; z-index: 0; }
+  .hr-ev { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; height: 34px; align-items: center; font-size: 12.5px; color: var(--onv); }
+  .hr-ev .hr-sky { align-self: stretch; }
+  .hr-ev span:last-child { display: flex; align-items: center; gap: 6px; }
+  .hr-ev .ms { font-size: 18px; color: var(--tert); }
+  .hr-ev.day span:last-child { font-weight: 600; color: var(--on); letter-spacing: .02em; text-transform: uppercase; font-size: 11px; }
+  .hr-win { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px 22px; font-size: 13px; font-weight: 600; color: var(--primary); }
+  .hr-win .ms { font-size: 18px; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--primary); color: var(--onPrimary); }
+  .hr-win em { font-style: normal; font-weight: 400; color: var(--onv); }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>AirWindow · макеты v3 «Вид из окна»</h1>
+  <p>Все экраны живые и связаны между собой. <b>Ведите мышью по столбикам «Воздух по часам»</b> — меняются время, небо и дымка; в чистый час открывается форточка. <b>Тяните синюю ручку с числом справа</b> — это порог: столбики ниже него становятся синими. Двойной клик по ленте — вернуться к «Сейчас». Данные — реальный почасовой прогноз Open-Meteo для Алматы (19–20 декабря, начиная с 22:00).</p>
+</div>
+
+<div class="grid">
+
+  <!-- 1. Вид, светлая -->
+  <figure>
+    <div class="phone" id="today-light">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="content">
+          <div class="hero"><canvas class="scene" data-scene="dom" data-full="1"></canvas>
+            <div class="overlay"><div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div><div class="tab"><button class="place-switch">Дом <span class="ms">expand_more</span></button><span style="flex:1"></span><button class="icon-btn" aria-label="Обновить"><span class="ms">refresh</span></button></div></div>
+            <div class="hero-meta" data-heromt="dom"><div class="hm-when"></div><div class="hm-val"></div><div class="hm-word"></div></div>
+          </div>
+          <div class="sheet">
+          <div class="answer" data-answer="dom">
+            <div class="a-title"></div>
+            <div class="a-time"></div>
+            <div class="a-sub"></div>
+            <div class="a-now"></div>
+          </div>
+          <div class="ribbon-card"><canvas class="ribbon" data-ribbon="dom"></canvas><div class="ribbon-hint">Тяните по столбикам — время, синюю ручку — порог</div></div>
+          <div class="summary" data-summary="dom"></div>
+          <div style="padding:14px 24px 0"><button class="btn tonal remind"><span class="ms">notifications</span><span></span></button></div>
+          <div class="row-link"><span>Сравнить с другим местом</span><span class="ms">arrow_forward</span></div>
+          <div class="foot">Обновлено в 21:58 · данные Open-Meteo</div>
+          </div>
+        </div>
+        <div class="navbar">
+          <div class="nav-item on"><div class="pill"><span class="ms">landscape</span></div>Вид</div>
+          <div class="nav-item"><div class="pill"><span class="ms">window</span></div>Окна</div>
+          <div class="nav-item"><div class="pill"><span class="ms">settings</span></div>Настройки</div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Вид</b> — главный экран. Ответ словами, под ним одна лента суток. Красного нет: сейчас ночь и смог, это видно по картинке.</figcaption>
+  </figure>
+
+  <!-- 2. Вид, тёмная -->
+  <figure>
+    <div class="phone dark" id="today-dark">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="content">
+          <div class="hero"><canvas class="scene" data-scene="dom" data-full="1"></canvas>
+            <div class="overlay"><div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div><div class="tab"><button class="place-switch">Дом <span class="ms">expand_more</span></button><span style="flex:1"></span><button class="icon-btn" aria-label="Обновить"><span class="ms">refresh</span></button></div></div>
+            <div class="hero-meta" data-heromt="dom"><div class="hm-when"></div><div class="hm-val"></div><div class="hm-word"></div></div>
+          </div>
+          <div class="sheet">
+          <div class="answer" data-answer="dom">
+            <div class="a-title"></div>
+            <div class="a-time"></div>
+            <div class="a-sub"></div>
+            <div class="a-now"></div>
+          </div>
+          <div class="ribbon-card"><canvas class="ribbon" data-ribbon="dom"></canvas><div class="ribbon-hint">Тяните по столбикам — время, синюю ручку — порог</div></div>
+          <div class="summary" data-summary="dom"></div>
+          <div style="padding:14px 24px 0"><button class="btn tonal remind"><span class="ms">notifications</span><span></span></button></div>
+          <div class="row-link"><span>Сравнить с другим местом</span><span class="ms">arrow_forward</span></div>
+          <div class="foot">Обновлено в 21:58 · данные Open-Meteo</div>
+          </div>
+        </div>
+        <div class="navbar">
+          <div class="nav-item on"><div class="pill"><span class="ms">landscape</span></div>Вид</div>
+          <div class="nav-item"><div class="pill"><span class="ms">window</span></div>Окна</div>
+          <div class="nav-item"><div class="pill"><span class="ms">settings</span></div>Настройки</div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Тёмная тема.</b> Меняется только оболочка, небо в сцене всегда соответствует реальному часу.</figcaption>
+  </figure>
+
+  <!-- 3. Окна — фасад -->
+  <figure>
+    <div class="phone" id="facade">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div>
+        <div class="tab"><div class="title">Окна</div><button class="icon-btn" aria-label="Сравнить"><span class="ms">compare_arrows</span></button></div>
+        <div class="content">
+          <div class="lead" data-lead></div>
+          <div class="facade">
+            <div class="tile" data-tile="dom"><canvas class="scene" data-scene="dom" data-mini="1"></canvas><div class="t-row"><span class="t-name">Дом</span><span class="t-val"></span></div><div class="t-sub"></div></div>
+            <div class="tile" data-tile="medeu"><canvas class="scene" data-scene="medeu" data-mini="1"></canvas><div class="t-row"><span class="t-name">Медеу</span><span class="t-val"></span></div><div class="t-sub"></div></div>
+            <div class="tile" data-tile="work"><canvas class="scene" data-scene="work" data-mini="1"></canvas><div class="t-row"><span class="t-name">Работа</span><span class="t-val"></span></div><div class="t-sub"></div></div>
+            <div class="tile" data-tile="school"><canvas class="scene" data-scene="school" data-mini="1"></canvas><div class="t-row"><span class="t-name">Школа</span><span class="t-val"></span></div><div class="t-sub"></div></div>
+            <div class="tile add"><div class="frame"><div><span class="ms">add</span>Новое окно</div></div></div>
+          </div>
+        </div>
+        <div class="navbar">
+          <div class="nav-item"><div class="pill"><span class="ms">landscape</span></div>Вид</div>
+          <div class="nav-item on"><div class="pill"><span class="ms">window</span></div>Окна</div>
+          <div class="nav-item"><div class="pill"><span class="ms">settings</span></div>Настройки</div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Окна</b> — места как окна на фасаде дома. Где горы видно, там чисто. Время на плитках следует за лентой.</figcaption>
+  </figure>
+
+  <!-- 4. Детали -->
+  <figure>
+    <div class="phone" id="detail">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="content">
+          <div class="hero short"><canvas class="scene" data-scene="dom" data-full="1"></canvas>
+            <div class="overlay"><div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div><div class="tab"><button class="icon-btn" aria-label="Назад"><span class="ms">arrow_back</span></button><div class="title withnav">Дом</div><button class="icon-btn" aria-label="Изменить"><span class="ms">edit</span></button><button class="icon-btn" aria-label="Ещё"><span class="ms">more_vert</span></button></div></div>
+          </div>
+          <div class="sheet">
+          <div class="stat-line" data-stat="dom"><div class="stat-big"></div><div class="stat-sub"></div></div>
+          <div class="ribbon-card"><canvas class="ribbon" data-ribbon="dom"></canvas></div>
+          <div class="list-item"><div class="li-text"><div class="li-head">Сообщать, когда можно открыть окно</div><div class="li-sup">Одно уведомление на каждое окно</div></div><div class="switch"></div></div>
+          <div class="section-title">По часам <span class="ms" style="color:var(--onv)">expand_less</span></div>
+          <div class="hours" data-hours="dom"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Детали места</b> (<code>place/{placeId}</code>). Строки-окна подсвечены синим и пересчитываются вместе с порогом.</figcaption>
+  </figure>
+
+  <!-- 5. Сравнение -->
+  <figure>
+    <div class="phone" id="compare">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div>
+        <div class="tab"><button class="icon-btn" aria-label="Назад"><span class="ms">arrow_back</span></button><div class="title withnav">Сравнение</div><button class="icon-btn" aria-label="Поменять местами"><span class="ms">swap_horiz</span></button></div>
+        <div class="content">
+          <div class="fields2" style="padding-top:10px">
+            <div class="field"><label>Первое место</label>Дом<span class="ms">arrow_drop_down</span></div>
+            <div class="field"><label>Второе место</label>Медеу<span class="ms">arrow_drop_down</span></div>
+          </div>
+          <div class="verdict" data-verdict></div>
+          <div class="pair">
+            <div><canvas class="scene" data-scene="dom" data-mini="1"></canvas><div class="cap" data-cap="dom"></div></div>
+            <div><canvas class="scene" data-scene="medeu" data-mini="1"></canvas><div class="cap" data-cap="medeu"></div></div>
+          </div>
+          <div class="ribbon-card"><canvas class="ribbon" data-ribbon="dom,medeu"></canvas></div>
+          <div class="foot" style="padding-top:12px">Тяните время — обе сцены меняются вместе.</div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Сравнение.</b> Один и тот же час в двух местах: в одном горы есть, в другом их съел смог.</figcaption>
+  </figure>
+
+  <!-- 6. Вход -->
+  <figure>
+    <div class="phone" id="auth">
+      <div class="display">
+        <div class="punch"></div>
+        <canvas class="scene auth-bg" data-scene="login" data-full="1"></canvas>
+        <div class="auth-top"><div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div><div class="brand2"><svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M14 2v24M14 10h12" stroke="currentColor" stroke-width="2.2"/><path d="M3 23l5-7 3 3 3-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M16.5 7.5l2.8-3.5h4.2l-1 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>AirWindow</span></div></div>
+        <div class="auth-hero2">
+          <div class="ticker"><span class="t-dot"></span><span data-tick-time>22:00</span><span class="sep">·</span><span data-tick-val>56</span>&nbsp;мкг/м³<span class="sep">·</span><span data-tick-word>гор не видно</span></div>
+          <h1>Видно ли<br>сегодня<br>горы?</h1>
+          <p>Прогноз на сутки для Алматы.<br>Смотрите, когда откроется форточка</p>
+        </div>
+        <div class="auth-card">
+          <div class="seg2"><div class="on">Вход</div><div>Регистрация</div><i></i></div>
+          <div class="field in focus"><label>Email</label><input value="aru@mail.kz" inputmode="email" autocomplete="off"></div>
+          <div class="field in"><label>Пароль</label><input type="password" value="windows15"><span class="ms" style="color:var(--onv);margin-bottom:-2px">visibility</span></div>
+          <button class="btn filled">Войти</button>
+          <button class="btn text forgot">Забыли пароль?</button>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Вход.</b> Весь экран — живое окно: за 24 секунды проигрывается настоящий прогноз на сутки, бегущая строка показывает час и воздух, в чистые часы открывается форточка. Форма — стеклянная карточка с переключателем «Вход / Регистрация».</figcaption>
+  </figure>
+
+  <!-- 7. Новое место -->
+  <figure>
+    <div class="phone" id="edit">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="content">
+          <div class="hero short"><canvas class="scene" data-scene="edit" data-full="1"></canvas>
+            <div class="overlay"><div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div><div class="tab"><button class="icon-btn" aria-label="Закрыть"><span class="ms">close</span></button><div class="title withnav"></div><button class="btn save-btn" disabled>Сохранить</button></div></div>
+            <div class="hero-meta"><div class="hm-when">НОВОЕ ОКНО</div><div class="hm-name" data-edit-name>Дача</div><div class="hm-word" data-edit-air></div></div>
+          </div>
+          <div class="sheet">
+            <div class="label-sm" style="padding-top:8px">Куда смотрит окно</div>
+            <div class="picks" data-picks>
+              <button class="pick" data-k="dom"><canvas class="scene" data-scene="dom" data-mini="1"></canvas><span class="p-name">Центр</span><span class="p-val" data-pv="dom"></span></button>
+              <button class="pick on" data-k="medeu"><canvas class="scene" data-scene="medeu" data-mini="1"></canvas><span class="p-name">Медеу</span><span class="p-val" data-pv="medeu"></span></button>
+              <button class="pick" data-k="kok"><canvas class="scene" data-scene="kok" data-mini="1"></canvas><span class="p-name">Кок-Тобе</span><span class="p-val" data-pv="kok"></span></button>
+              <button class="pick" data-k="work"><canvas class="scene" data-scene="work" data-mini="1"></canvas><span class="p-name">Бостандык</span><span class="p-val" data-pv="work"></span></button>
+              <button class="pick" data-k="school"><canvas class="scene" data-scene="school" data-mini="1"></canvas><span class="p-name">Алмалы</span><span class="p-val" data-pv="school"></span></button>
+            </div>
+            <div style="padding:18px 16px 0">
+              <div class="field focus in"><label>Название</label><input id="ed-name" value="Дача" maxlength="24" autocomplete="off"></div>
+              <div class="coords-head"><span>Координаты</span><button class="btn text"><span class="ms">my_location</span>Определить</button></div>
+              <div class="fields2" style="padding:6px 0 0">
+                <div class="field in" id="f-lat"><label>Широта</label><input id="ed-lat" value="43.157" inputmode="decimal"></div>
+                <div class="field in error" id="f-lon"><label>Долгота</label><input id="ed-lon" value="77,05x" inputmode="decimal"></div>
+              </div>
+              <div class="helper" id="ed-err" style="text-align:right">Введите число, например 77.058</div>
+            </div>
+            <div class="list-item" style="padding-top:6px"><div class="li-text"><div class="li-head">Уведомлять об окнах</div><div class="li-sup">Когда воздух станет чище порога</div></div><div class="switch off"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Новое место.</b> Картинка сверху живая: выбираешь, куда смотрит окно, — меняется вид и воздух; вводишь название — оно сразу на картинке. Поля проверяются на лету: исправь долготу — «Сохранить» станет активной.</figcaption>
+  </figure>
+
+  <!-- 8. Удаление -->
+  <figure>
+    <div class="phone dark" id="delete">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div>
+        <div class="tab"><div class="title">Окна</div><button class="icon-btn"><span class="ms">compare_arrows</span></button></div>
+        <div class="content">
+          <div class="lead" data-lead></div>
+          <div class="facade">
+            <div class="tile" data-tile="dom"><canvas class="scene" data-scene="dom" data-mini="1"></canvas><div class="t-row"><span class="t-name">Дом</span><span class="t-val"></span></div><div class="t-sub"></div></div>
+            <div class="tile" data-tile="medeu"><canvas class="scene" data-scene="medeu" data-mini="1"></canvas><div class="t-row"><span class="t-name">Медеу</span><span class="t-val"></span></div><div class="t-sub"></div></div>
+          </div>
+        </div>
+        <div class="navbar">
+          <div class="nav-item"><div class="pill"><span class="ms">landscape</span></div>Вид</div>
+          <div class="nav-item on"><div class="pill"><span class="ms">window</span></div>Окна</div>
+          <div class="nav-item"><div class="pill"><span class="ms">settings</span></div>Настройки</div>
+        </div>
+        <div class="scrim">
+          <div class="dialog media">
+            <div class="d-media"><canvas class="scene" data-scene="school" data-mini="1" data-blinds="1"></canvas><div class="d-chip">Школа · <span data-pv="school"></span> мкг/м³</div></div>
+            <div class="d-body">
+              <div class="d-title">Закрыть окно «Школа» навсегда?</div>
+              <div class="d-text">Место удалится с фасада и из облака, напоминания для него выключатся. Вернуть не получится.</div>
+              <div class="d-actions"><button class="btn text">Оставить</button><button class="btn danger-filled"><span class="ms">delete</span>Удалить</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Подтверждение удаления.</b> На окне медленно опускаются жалюзи — видно, что именно исчезнет. Красная только кнопка «Удалить».</figcaption>
+  </figure>
+
+  <!-- 9. Разрешение -->
+  <figure>
+    <div class="phone" id="perm">
+      <div class="display">
+        <div class="punch"></div>
+        <div class="content" style="overflow:hidden">
+          <div class="hero tall"><canvas class="scene" data-scene="dom" data-full="1"></canvas>
+            <div class="overlay"><div class="statusbar"><span>22:00</span><span><span class="ms">signal_cellular_alt</span><span class="ms">wifi</span><span class="ms">battery_5_bar</span></span></div><div class="tab"><button class="place-switch">Дом <span class="ms">expand_more</span></button><span style="flex:1"></span><button class="icon-btn"><span class="ms">refresh</span></button></div></div>
+          </div>
+        </div>
+        <div class="scrim bottom">
+          <div class="bsheet">
+            <div class="handle"></div>
+            <div class="notif-demo"><canvas class="scene" data-scene="perm" data-mini="1"></canvas>
+              <div class="notif"><div class="n-head"><span class="n-ic"><span class="ms">window</span></span>AirWindow · сейчас</div><div class="n-title">Можно открыть окно — Дом</div><div class="n-text">Воздух чистый до 13:00, 12 мкг/м³</div><div class="n-actions"><span>Открыл</span><span>Напомнить в 14:00</span></div></div>
+            </div>
+            <div class="d-title">Вот так я напомню</div>
+            <div class="d-text">Одно уведомление в начале каждого чистого окна — и всё. Без рекламы и «новостей». Откажетесь — приложение будет работать как раньше.</div>
+            <button class="btn filled" style="margin-top:20px">Разрешить уведомления</button>
+            <button class="btn text" style="align-self:center;margin-top:6px">Не сейчас</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><b>Перед запросом разрешения</b> показываю живой пример уведомления — человек видит, на что соглашается. Появляется при нажатии «Напомнить», а не при запуске.</figcaption>
+  </figure>
+
+</div>
+
+<script>
+/* ================== данные ================== */
+const NOW = 22; // прогноз начинается с 22:00
+const CENTER = [55.8,47.7,39.2,32.0,27.0,23.7,21.5,20.3,21.9,27.2,32.4,32.8,26.8,19.3,15.0,15.1,13.5,15.0,18.1,21.9,27.6,30.6,27.2,26.1];
+const MEDEU  = [14.3,10.5,8.2,7.4,7.1,6.8,6.7,6.9,7.7,8.9,10.1,9.1,7.8,6.8,6.4,6.3,6.8,8.2,10.2,12.4,13.0,12.7,12.6,11.0];
+const PLACES = {
+  dom:    { name: 'Дом',    seed: 3,  data: CENTER },
+  medeu:  { name: 'Медеу',  seed: 11, data: MEDEU },
+  work:   { name: 'Работа', seed: 7,  data: CENTER.map((v,i) => +(v*0.92 + (i>12&&i<17 ? -1.5 : 3)).toFixed(1)) },
+  school: { name: 'Школа',  seed: 19, data: CENTER.map(v => +(v*1.18 + 4).toFixed(1)) },
+  kok:    { name: 'Кок-Тобе', seed: 23, data: CENTER.map(v => +(v*0.58).toFixed(1)), hidden: true },
+};
+const state = { thr: 15, sel: 0, scrubbing: false, whoFlash: 0, editKey: 'medeu' };
+let revertTimer = null;
+
+const hourOf = i => (NOW + i) % 24;
+const hh = h => String(((h % 24) + 24) % 24).padStart(2, '0') + ':00';
+const r1 = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+const r0 = v => Math.round(v);
+const fmt = v => (Math.round(v) <= state.thr && v > state.thr) || (Math.round(v) > state.thr && v <= state.thr) ? r1(v) : String(Math.round(v));
+function plural(n, a, b, c) { const m10 = n % 10, m100 = n % 100; if (m10 === 1 && m100 !== 11) return a; if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return b; return c; }
+function word(pm) { if (pm <= 9) return 'Чисто'; if (pm <= 35.4) return 'Умеренно'; if (pm <= 55.4) return 'Мутно'; if (pm <= 125.4) return 'Грязно'; return 'Очень грязно'; }
+function isSmog(pm) { return pm > 35.4; }
+function aqi(pm) {
+  const t = [[0,9,0,50],[9.1,35.4,51,100],[35.5,55.4,101,150],[55.5,125.4,151,200],[125.5,225.4,201,300]];
+  for (const [cl,ch,il,ih] of t) if (pm <= ch) return Math.round((ih-il)/(ch-cl)*(Math.max(pm,cl)-cl)+il);
+  return 301;
+}
+function runs(data, thr) {
+  const out = []; let s = -1;
+  data.forEach((v, i) => { if (v <= thr) { if (s < 0) s = i; } else if (s >= 0) { out.push([s, i - 1]); s = -1; } });
+  if (s >= 0) out.push([s, data.length - 1]);
+  return out;
+}
+const cleanHours = (d, thr) => d.filter(v => v <= thr).length;
+
+/* ================== цвет ================== */
+function hex2rgb(h) { h = h.trim().replace('#',''); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return '#' + A.map((x,i) => Math.round(x + (B[i]-x)*t).toString(16).padStart(2,'0')).join(''); }
+function rgba(h, a) { const [r,g,b] = hex2rgb(h); return `rgba(${r},${g},${b},${a})`; }
+const cssVar = (el, n) => getComputedStyle(el).getPropertyValue(n).trim();
+
+const SKY = [ // час, верх, низ, «дневность»
+  [0,  '#0E1A33','#2A3B5E', 0],
+  [5,  '#111E3A','#30436A', 0],
+  [7,  '#3A5594','#F2B48A', .45],
+  [9,  '#4F8FD8','#CFE2F5', 1],
+  [15, '#4F8FD8','#CFE2F5', 1],
+  [17, '#2E4277','#F0957A', .4],
+  [19, '#142245','#34476F', .05],
+  [24, '#0E1A33','#2A3B5E', 0],
+];
+function skyAt(h) {
+  h = ((h % 24) + 24) % 24;
+  for (let k = 0; k < SKY.length - 1; k++) {
+    const [h0,t0,b0,d0] = SKY[k], [h1,t1,b1,d1] = SKY[k+1];
+    if (h >= h0 && h <= h1) { const t = (h - h0) / (h1 - h0 || 1); return { top: mix(t0,t1,t), bot: mix(b0,b1,t), day: d0 + (d1-d0)*t }; }
+  }
+  return { top: SKY[0][1], bot: SKY[0][2], day: 0 };
+}
+
+/* ================== случайность по seed ================== */
+function rng(seed) { let a = seed * 2654435761 >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ================== WindowScene ================== */
+class Scene {
+  constructor(c) {
+    this.c = c; this.host = c.closest('.phone');
+    this.key = c.dataset.scene; this.mini = !!c.dataset.mini;
+    this.frame = this.key !== 'login'; this.full = !!this.c.dataset.full; this.blinds = !!this.c.dataset.blinds;
+    this.seed = (PLACES[this.key] || { seed: 5 }).seed;
+    this.hour = NOW; this.hourT = NOW; this.pm = 30; this.pmT = 30; this.open = 0; this.openT = 0;
+    this.geom = null; this.resize();
+  }
+  resize() {
+    const dpr = window.devicePixelRatio || 1;
+    this.w = this.c.clientWidth; this.h = this.c.clientHeight;
+    this.c.width = Math.round(this.w * dpr); this.c.height = Math.round(this.h * dpr);
+    this.dpr = dpr; this.build(); this.dirty = true;
+  }
+  build() {
+    const R = rng(this.seed), w = this.w, h = this.h;
+    const ridge = (base, amp, n, sharp) => { const pts = [[0, h]]; for (let i = 0; i <= n; i++) { const x = i / n * w; const peak = Math.pow(R(), sharp); pts.push([x, base - amp * peak]); } pts.push([w, h]); return pts; };
+    const far = ridge(h * .56, h * .30, 9, 1.4), mid = ridge(h * .74, h * .13, 7, 1);
+    const city = []; let x = -4; while (x < w) { const bw = 10 + R() * 22, bh = h * (.05 + R() * .13); city.push([x, bh, bw, R()]); x += bw + 1 + R() * 3; }
+    this.geom = { far, mid, city, snowLine: h * .56 - h * .30 * .45 };
+  }
+  setTarget(hour, pm, open) { this.hourT = hour; this.pmT = pm; this.openT = open ? 1 : 0; }
+  step() {
+    let d = false;
+    let dh = ((this.hourT - this.hour) % 24 + 36) % 24 - 12;
+    if (Math.abs(dh) > .01) { this.hour = (this.hour + dh * .22 + 24) % 24; d = true; } else if (this.hour !== this.hourT) { this.hour = this.hourT; d = true; }
+    if (Math.abs(this.pmT - this.pm) > .05) { this.pm += (this.pmT - this.pm) * .22; d = true; } else if (this.pm !== this.pmT) { this.pm = this.pmT; d = true; }
+    if (Math.abs(this.openT - this.open) > .004) { this.open += (this.openT - this.open) * .16; d = true; } else if (this.open !== this.openT) { this.open = this.openT; d = true; }
+    if (d || this.dirty) { this.draw(); this.dirty = false; }
+  }
+  poly(ctx, pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i]; if (i === 1 || i === pts.length - 1) ctx.lineTo(q[0], q[1]); else { ctx.lineTo(q[0], q[1]); } } ctx.closePath(); }
+  draw() {
+    const ctx = this.c.getContext('2d'), w = this.w, h = this.h, g = this.geom;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const sky = skyAt(this.hour), day = sky.day, night = 1 - Math.min(1, day * 2.2);
+    const s = Math.min(1, Math.max(0, (this.pm - 5) / 70));
+    // смог: днём охра, ночью подсвечен городом снизу — тёплый
+    const smog = mix('#6B5440', '#BFA685', day);
+    // небо
+    let gr = ctx.createLinearGradient(0, 0, 0, h * .85); gr.addColorStop(0, sky.top); gr.addColorStop(1, sky.bot);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+    // звёзды — только ночью и только в чистый воздух
+    const starA = night * Math.max(0, 1 - s * 2.2);
+    if (starA > .02) { const R = rng(this.seed + 99); ctx.fillStyle = `rgba(255,255,255,${.75 * starA})`; for (let i = 0; i < 46; i++) { const x = R() * w, y = R() * h * .42, r = R() < .15 ? 1.3 : .7; ctx.fillRect(x, y, r, r); } }
+    // солнце / луна
+    const hr = this.hour;
+    if (hr > 7.6 && hr < 17.2) {
+      const t = (hr - 7.6) / 9.6, sx = w * (.14 + .72 * t), sy = h * (.50 - .34 * Math.sin(Math.PI * t));
+      const rad = Math.max(7, w * .04), col = mix('#FFF6DA', '#F2A65A', Math.min(1, s * 1.3));
+      const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad * 4.5);
+      glow.addColorStop(0, rgba(col, .6 - s * .3)); glow.addColorStop(1, rgba(col, 0));
+      ctx.fillStyle = glow; ctx.fillRect(sx - rad * 5, sy - rad * 5, rad * 10, rad * 10);
+      ctx.fillStyle = rgba(col, 1 - s * .5); ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+    } else if (night > .5) {
+      const mx = w * .78, my = h * .17, mr = Math.max(5, w * .028);
+      ctx.fillStyle = `rgba(236,240,250,${.9 - s * .5})`; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = sky.top; ctx.beginPath(); ctx.arc(mx + mr * .45, my - mr * .2, mr * .9, 0, Math.PI * 2); ctx.fill();
+    }
+    // дальний хребет со снегом
+    this.poly(ctx, g.far); ctx.fillStyle = mix('#3A4A6C', '#9FB2CB', day); ctx.fill();
+    ctx.save(); this.poly(ctx, g.far); ctx.clip();
+    const snowC = mix('#C3CCE0', '#FFFFFF', day);
+    const snow = ctx.createLinearGradient(0, h * .2, 0, g.snowLine + h * .07);
+    snow.addColorStop(0, rgba(snowC, .95)); snow.addColorStop(1, rgba(snowC, 0));
+    ctx.fillStyle = snow; ctx.fillRect(0, 0, w, g.snowLine + h * .07); ctx.restore();
+    // вуаль над дальним хребтом: при сильном смоге горы исчезают
+    ctx.fillStyle = rgba(mix(sky.bot, smog, .55), Math.pow(s, 1.3) * .9); ctx.fillRect(0, 0, w, h);
+    // средний хребет
+    this.poly(ctx, g.mid); ctx.fillStyle = mix('#1E2945', '#5D718D', day); ctx.fill();
+    // слой инверсии: плотный у земли, верх поднимается вместе с загрязнением
+    const top = h * (.86 - .62 * s);
+    const inv = ctx.createLinearGradient(0, top, 0, h);
+    inv.addColorStop(0, rgba(smog, 0)); inv.addColorStop(.45, rgba(smog, .55 * s + .04)); inv.addColorStop(1, rgba(smog, .85 * s + .06));
+    ctx.fillStyle = inv; ctx.fillRect(0, top, w, h - top);
+    // город
+    const cityCol = mix('#0B111D', '#3A4656', day);
+    for (const [x, bh, bw, r] of g.city) {
+      ctx.fillStyle = cityCol; ctx.fillRect(x, h - bh, bw, bh);
+      if (night > .3) {
+        const R = rng(Math.floor(r * 1e6)); ctx.fillStyle = rgba('#FFD58A', .9 * night);
+        for (let yy = h - bh + 4; yy < h - 4; yy += 6) for (let xx = x + 3; xx < x + bw - 3; xx += 5) if (R() > .72) ctx.fillRect(xx, yy, 2, 3);
+      }
+    }
+    // дымка поверх города — его «съедает» снизу
+    const low = ctx.createLinearGradient(0, h * .72, 0, h);
+    low.addColorStop(0, rgba(smog, 0)); low.addColorStop(1, rgba(smog, .5 * s));
+    ctx.fillStyle = low; ctx.fillRect(0, h * .72, w, h * .28);
+    // дрейфующие полосы смога — живой фон
+    if (s > .03) {
+      const T = performance.now() / 1000;
+      for (let k = 0; k < 4; k++) {
+        const sp = 6 + k * 4, span = w * 1.8, x = ((T * sp + k * 173 + this.seed * 37) % span) - w * .4, y = h * (.5 + k * .11);
+        ctx.save(); ctx.translate(x, y); ctx.scale(1, .22);
+        const rad = w * (.45 + k * .08), fg = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
+        fg.addColorStop(0, rgba(smog, .32 * s)); fg.addColorStop(1, rgba(smog, 0));
+        ctx.fillStyle = fg; ctx.fillRect(-rad, -rad, rad * 2, rad * 2); ctx.restore();
+      }
+      this.dirty = true;
+    }
+    if (this.full) this.drawGlass(ctx, w, h); else if (this.frame) this.drawFrame(ctx, w, h);
+    if (this.blinds) {
+      // жалюзи медленно опускаются и поднимаются
+      const T = performance.now() / 1000, p = .12 + .62 * (.5 - .5 * Math.cos(T * .9)), bottom = h * p;
+      const fc = cssVar(this.host, '--surface') || '#0E1116', lt = mix(fc, '#FFFFFF', .14), dk = mix(fc, '#000000', .25);
+      for (let y = -2; y < bottom; y += 8) { ctx.fillStyle = lt; ctx.fillRect(0, y, w, 6); ctx.fillStyle = dk; ctx.fillRect(0, y + 6, w, 1); }
+      ctx.fillStyle = mix(fc, '#FFFFFF', .22); ctx.fillRect(0, bottom - 2, w, 6);
+      ctx.fillStyle = mix(fc, '#FFFFFF', .3); ctx.fillRect(w * .82, 0, 1.5, bottom + 18); ctx.beginPath(); ctx.arc(w * .82 + .75, bottom + 20, 3, 0, Math.PI * 2); ctx.fill();
+      this.dirty = true;
+    }
+  }
+  drawGlass(ctx, w, h) {
+    // экран = окно: тонкий полупрозрачный переплёт поверх сцены, форточка справа сверху
+    const cx = Math.round(w * .64), ty = Math.round(h * .34), lw = 3;
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.moveTo(w * .55, 0); ctx.lineTo(w * .75, 0); ctx.lineTo(w * .35, h); ctx.lineTo(w * .2, h); ctx.closePath(); ctx.fill();
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 6;
+    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    ctx.fillRect(cx - lw / 2, 0, lw, h); ctx.fillRect(cx, ty - lw / 2, w - cx, lw);
+    ctx.shadowBlur = 0;
+    if (this.open > .02) {
+      const t = this.open, x0 = cx, x1 = w, y0 = 0, y1 = ty, ph = y1 - y0, pw = x1 - x0;
+      const lift = ph * .42 * t;
+      ctx.fillStyle = `rgba(230,240,255,${.16 * t})`;
+      ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(x0 - pw * .06 * t, y1 - ph + lift); ctx.lineTo(x1 + 6, y1 - ph + lift); ctx.lineTo(x1, y1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(255,255,255,${.75 * t})`; ctx.lineWidth = lw; ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${.6 * t})`; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+      const T = performance.now() / 900;
+      for (let i = 0; i < 3; i++) { const x = x0 + pw * (.25 + i * .22), yy = y1 - ph * .3 + i * 10, wob = Math.sin(T + i) * 6; ctx.beginPath(); ctx.moveTo(x, yy); ctx.quadraticCurveTo(x + 14 + wob, yy + 40, x - 4, yy + 80); ctx.stroke(); }
+      this.dirty = true;
+    }
+  }
+  drawFrame(ctx, w, h) {
+    // окно как в алматинской квартире: две створки, у правой сверху — форточка
+    const fc = cssVar(this.host, '--surface') || '#F7F8FA';
+    const bw = this.mini ? 6 : 9, mul = this.mini ? 4 : 6;
+    const cx = Math.round(w * .5), ty = Math.round(h * .3);
+    const panes = { left: [bw, bw, cx - mul / 2, h - bw], vent: [cx + mul / 2, bw, w - bw, ty - mul / 2], right: [cx + mul / 2, ty + mul / 2, w - bw, h - bw] };
+    for (const k in panes) {
+      if (k === 'vent' && this.open > .02) continue;
+      const [x0, y0, x1, y1] = panes[k], gl = ctx.createLinearGradient(x0, y0, x1, y1);
+      gl.addColorStop(0, 'rgba(255,255,255,.09)'); gl.addColorStop(.5, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(255,255,255,.05)');
+      ctx.fillStyle = gl; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    ctx.fillStyle = fc;
+    ctx.fillRect(0, 0, w, bw); ctx.fillRect(0, h - bw, w, bw); ctx.fillRect(0, 0, bw, h); ctx.fillRect(w - bw, 0, bw, h);
+    ctx.fillRect(cx - mul / 2, 0, mul, h); ctx.fillRect(cx, ty - mul / 2, w - cx, mul);
+    // ручки
+    ctx.fillStyle = rgba(cssVar(this.host, '--onv') || '#5A6472', .55);
+    const hl = this.mini ? 8 : 14; ctx.fillRect(cx - mul / 2 - 3, h * .62, 2.5, hl);
+    // форточка открывается внутрь: верх уходит на нас
+    if (this.open > .02) {
+      const [x0, y0, x1, y1] = panes.vent, t = this.open, ph = y1 - y0, pw = x1 - x0;
+      const dx = pw * .14 * t, lift = ph * .55 * t;
+      ctx.beginPath(); ctx.moveTo(x0 - dx, y0 + lift); ctx.lineTo(x1 + dx, y0 + lift); ctx.lineTo(x1, y1); ctx.lineTo(x0, y1); ctx.closePath();
+      ctx.fillStyle = 'rgba(214,228,250,.20)'; ctx.fill();
+      ctx.lineWidth = mul; ctx.strokeStyle = fc; ctx.lineJoin = 'round'; ctx.stroke();
+      // поток свежего воздуха — три тонкие линии
+      ctx.strokeStyle = `rgba(255,255,255,${.55 * t})`; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) { const yy = y0 + lift * .35 + i * (ph * .14), x = x0 + pw * (.22 + i * .2); ctx.beginPath(); ctx.moveTo(x, yy); ctx.quadraticCurveTo(x + pw * .08, yy + ph * .25, x - pw * .02, yy + ph * .5); ctx.stroke(); }
+    }
+  }
+}
+
+/* ================== DayRibbon ================== */
+class Ribbon {
+  constructor(c) {
+    this.c = c; this.host = c.closest('.phone'); this.keys = c.dataset.ribbon.split(','); this.compare = this.keys.length > 1;
+    this.mode = null; this.resize();
+    c.addEventListener('pointerdown', e => this.down(e)); c.addEventListener('pointermove', e => this.move(e));
+    c.addEventListener('pointerup', e => this.up(e)); c.addEventListener('pointercancel', e => this.up(e));
+    c.addEventListener('dblclick', () => { state.sel = 0; state.scrubbing = false; renderAll(); });
+  }
+  resize() { const dpr = window.devicePixelRatio || 1; this.w = this.c.clientWidth; this.h = this.c.clientHeight; this.c.width = Math.round(this.w * dpr); this.c.height = Math.round(this.h * dpr); this.dpr = dpr; }
+  get G() {
+    const w = this.w, h = this.h;
+    if (this.compare) { const x0 = 64, x1 = w - 40; return { x0, x1, step: (x1 - x0) / 24, top: 30, rowH: 26, gap: 10, axis: 30 + 26 * 2 + 10 + 20 }; }
+    const x0 = 8, x1 = w - 50, maxV = Math.max(...PLACES[this.keys[0]].data) * 1.1;
+    return { x0, x1, step: (x1 - x0) / 24, top: 40, base: h - 24, maxV };
+  }
+  cx(i, G) { return G.x0 + (i + .5) * G.step; }
+  yv(v, G) { return G.base - (G.base - G.top) * Math.min(v, G.maxV) / G.maxV; }
+  pos(e) { const r = this.c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  hitThr(px, py) { if (this.compare) return false; const G = this.G; return px > G.x1 - 4 && Math.abs(py - this.yv(state.thr, G)) < 22; }
+  down(e) { const [px, py] = this.pos(e); this.mode = this.hitThr(px, py) ? 'thr' : 'time'; this.c.setPointerCapture(e.pointerId); this.move(e); }
+  move(e) {
+    const [px, py] = this.pos(e), G = this.G;
+    if (!this.mode) { this.c.style.cursor = this.hitThr(px, py) ? 'ns-resize' : 'pointer'; return; }
+    if (this.mode === 'thr') {
+      const v = Math.round(G.maxV * (G.base - py) / (G.base - G.top));
+      const nv = Math.max(3, Math.min(Math.round(G.maxV * .95), v));
+      if (nv !== state.thr) { if (nv === 15) { state.whoFlash = performance.now(); navigator.vibrate && navigator.vibrate(12); } state.thr = nv; renderAll(); }
+    } else {
+      const i = Math.max(0, Math.min(23, Math.floor((px - G.x0) / G.step)));
+      if (i !== state.sel || !state.scrubbing) { const d = PLACES[this.keys[0]].data; const entering = d[i] <= state.thr && !(d[state.sel] <= state.thr); state.sel = i; state.scrubbing = true; navigator.vibrate && navigator.vibrate(entering ? 18 : 4); renderAll(); }
+    }
+  }
+  up() { if (this.mode === 'time') { clearTimeout(revertTimer); revertTimer = setTimeout(() => { state.scrubbing = false; renderAll(); }, 3000); } this.mode = null; }
+  axis(ctx, G, y, ON, ONV) {
+    const sel = state.sel;
+    ctx.font = '400 11px Onest, sans-serif'; ctx.fillStyle = ONV;
+    [0, 6, 12, 18].forEach(i => { if (Math.abs(i - sel) < 3) return; ctx.textAlign = i === 0 ? 'left' : 'center'; ctx.fillText(i === 0 ? 'сейчас' : hh(hourOf(i)), i === 0 ? G.x0 : this.cx(i, G), y); });
+    ctx.font = '600 11px Onest, sans-serif'; ctx.fillStyle = ON;
+    const t = sel === 0 ? 'сейчас' : hh(hourOf(sel)), x = this.cx(sel, G), tw = ctx.measureText(t).width;
+    ctx.textAlign = 'center'; ctx.fillText(t, Math.max(G.x0 + tw / 2, Math.min(G.x1 - tw / 2, x)), y);
+  }
+  legend(ctx, items, y, ONV) {
+    ctx.font = '400 11px Onest, sans-serif'; ctx.textAlign = 'left';
+    let x = this.w - 8; [...items].reverse().forEach(([col, txt]) => { const tw = ctx.measureText(txt).width; x -= tw; ctx.fillStyle = ONV; ctx.fillText(txt, x, y); x -= 13; ctx.fillStyle = col; roundRect(ctx, x, y - 8, 9, 9, 2.5); ctx.fill(); x -= 12; });
+  }
+  draw() {
+    const ctx = this.c.getContext('2d'), G = this.G, w = this.w, h = this.h;
+    const v = n => cssVar(this.host, n), P = v('--primary'), T = v('--tert'), ON = v('--on'), ONV = v('--onv'), OV = v('--ov'), ONP = v('--onPrimary');
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.textBaseline = 'alphabetic';
+    const thr = state.thr, sel = state.sel;
+    if (this.compare) {
+      ctx.font = '500 12px Onest, sans-serif'; ctx.fillStyle = ON; ctx.textAlign = 'left'; ctx.fillText('Чистые часы по местам', 8, 14);
+      this.legend(ctx, [[P, `чище ${thr}`], [rgba(T, .55), 'грязнее']], 14, ONV);
+      this.keys.forEach((k, r) => {
+        const d = PLACES[k].data, y = G.top + r * (G.rowH + G.gap), n = cleanHours(d, thr);
+        ctx.font = '500 13px Onest, sans-serif'; ctx.fillStyle = ON; ctx.textAlign = 'left'; ctx.fillText(PLACES[k].name, 8, y + 17);
+        d.forEach((val, i) => { const ok = val <= thr; ctx.fillStyle = ok ? rgba(P, .9) : rgba(T, .14 + .6 * Math.min(1, (val - thr) / 45)); roundRect(ctx, G.x0 + i * G.step + 1, y, G.step - 2, G.rowH, 3); ctx.fill(); });
+        ctx.font = '600 13px Onest, sans-serif'; ctx.fillStyle = n ? P : ONV; ctx.textAlign = 'right'; ctx.fillText(`${n} ч`, w - 6, y + 17);
+      });
+      ctx.strokeStyle = ON; ctx.lineWidth = 1.5; roundRect(ctx, G.x0 + sel * G.step - 1, G.top - 4, G.step + 2, G.rowH * 2 + G.gap + 8, 4); ctx.stroke();
+      this.axis(ctx, G, G.axis, ON, ONV);
+      return;
+    }
+    const d = PLACES[this.keys[0]].data, bw = Math.max(4, G.step * .66);
+    ctx.font = '500 12px Onest, sans-serif'; ctx.fillStyle = ON; ctx.textAlign = 'left'; ctx.fillText('Воздух по часам', G.x0, 14);
+    ctx.font = '400 11px Onest, sans-serif'; ctx.fillStyle = ONV; ctx.fillText('мкг/м³', G.x0 + ctx.measureText('Воздух по часам').width + 26, 14);
+    this.legend(ctx, [[P, 'можно'], [rgba(T, .55), 'грязно']], 14, ONV);
+    ctx.fillStyle = OV; ctx.fillRect(G.x0, G.base, G.x1 - G.x0, 1);
+    // окна: синяя скобка под столбиками
+    runs(d, thr).forEach(([a, b]) => { ctx.fillStyle = P; roundRect(ctx, this.cx(a, G) - bw / 2, G.base + 3, this.cx(b, G) - this.cx(a, G) + bw, 3, 1.5); ctx.fill(); });
+    // столбики
+    d.forEach((val, i) => {
+      const ok = val <= thr, top = this.yv(val, G), on = i === sel;
+      ctx.fillStyle = ok ? rgba(P, on ? 1 : .78) : rgba(T, on ? .95 : .38);
+      roundRect(ctx, this.cx(i, G) - bw / 2, top, bw, G.base - top - 1, Math.min(bw / 2, 3.5)); ctx.fill();
+    });
+    // значение над выбранным
+    const top = this.yv(d[sel], G); ctx.font = '600 12px Onest, sans-serif'; ctx.fillStyle = ON; ctx.textAlign = 'center';
+    ctx.fillText(fmt(d[sel]), Math.max(G.x0 + 8, this.cx(sel, G)), Math.max(G.top - 6, top - 6));
+    // порог
+    const yt = this.yv(thr, G);
+    ctx.strokeStyle = P; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(G.x0, yt); ctx.lineTo(G.x1 + 8, yt); ctx.stroke(); ctx.setLineDash([]);
+    const hx = G.x1 + 10; ctx.fillStyle = P; roundRect(ctx, hx, yt - 12, 36, 24, 12); ctx.fill();
+    ctx.fillStyle = ONP; ctx.font = '600 12px Onest, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(thr), hx + 18, yt + 4);
+    ctx.fillStyle = P; ctx.font = '500 10px Onest, sans-serif'; ctx.fillText(thr === 15 ? 'ВОЗ' : 'порог', hx + 18, yt - 16);
+    this.axis(ctx, G, h - 5, ON, ONV);
+  }
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* ================== рендер текстов ================== */
+function answerFor(key) {
+  const d = PLACES[key].data, thr = state.thr, sel = state.sel, pm = d[sel];
+  if (false) {
+    const ok = pm <= thr;
+    return { title: `В ${hh(hourOf(sel))}`, time: `${r0(pm)} мкг/м³`, smog: !ok, sub: ok ? `${word(pm)}, ниже вашего порога ${thr}. Можно открыть окно` : `${word(pm)}, выше вашего порога ${thr}` };
+  }
+  const rs = runs(d, thr);
+  if (d[0] <= thr) {
+    const end = rs[0][1] + 1; return { title: 'Сейчас можно проветрить', time: `до ${hh(hourOf(end))}`, sub: `Воздух чистый ещё ${end} ${plural(end, 'час', 'часа', 'часов')}`, smog: false };
+  }
+  if (!rs.length) {
+    const mi = d.indexOf(Math.min(...d)); return { title: 'Сегодня окна лучше не открывать', time: hh(hourOf(mi)), smog: true, sub: `Чище всего будет в это время, ${r0(d[mi])} мкг/м³ — но и это выше порога ${thr}` };
+  }
+  const [a, b] = rs[0], len = b - a + 1;
+  let sub = `На ${len === 1 ? 'час' : len + ' ' + plural(len, 'час', 'часа', 'часов')}, через ${a} ${plural(a, 'час', 'часа', 'часов')}.`;
+  if (rs[1]) sub += ` Потом ещё с ${hourOf(rs[1][0])} до ${(hourOf(rs[1][1]) + 1) % 24}`;
+  return { title: `Открыть окно можно в ${hh(hourOf(a))}`, time: `${hh(hourOf(a))}–${hh(hourOf(b + 1))}`, sub, smog: false, remind: hh(hourOf(a)) };
+}
+function renderAll() {
+  const thr = state.thr, sel = state.sel;
+  document.querySelectorAll('[data-answer]').forEach(el => {
+    const k = el.dataset.answer, A = answerFor(k), pm = PLACES[k].data[sel], now = PLACES[k].data[0];
+    el.querySelector('.a-title').textContent = A.title;
+    const t = el.querySelector('.a-time'); if (t.textContent !== A.time) { t.textContent = A.time; t.classList.remove('tick'); void t.offsetWidth; t.classList.add('tick'); } t.classList.toggle('smog', A.smog);
+    el.querySelector('.a-sub').textContent = A.sub;
+    const w = word(now); el.querySelector('.a-now').innerHTML = `Сейчас <b>${r0(now)} мкг/м³</b> · <span class="${isSmog(now) ? 'smogword' : ''}">${w}</span>`;
+    const first = runs(PLACES[k].data, thr)[0];
+    const rb = (el.closest('.sheet') || el).querySelector('.remind span:last-child'); if (rb) rb.textContent = first ? (first[0] === 0 ? 'Напомнить о следующем окне' : `Напомнить в ${hh(hourOf(first[0]))}`) : 'Сообщить, когда станет чище';
+  });
+  document.querySelectorAll('[data-summary]').forEach(el => { const n = cleanHours(PLACES[el.dataset.summary].data, thr); el.textContent = n ? `Чистого воздуха ${n} ${plural(n, 'час', 'часа', 'часов')} из 24` : 'Чистых часов в ближайшие сутки нет'; });
+  // фасад
+  document.querySelectorAll('[data-tile]').forEach(el => {
+    const d = PLACES[el.dataset.tile].data, pm = d[sel];
+    el.querySelector('.t-val').textContent = r0(pm);
+    const sub = el.querySelector('.t-sub'); const rs = runs(d.slice(sel), thr);
+    if (pm <= thr) { const end = sel + rs[0][1] + 1; sub.textContent = end >= 24 ? 'Можно весь день' : `Можно до ${hh(hourOf(end))}`; sub.classList.add('open'); }
+    else if (rs.length) { sub.textContent = `Окно с ${hh(hourOf(sel + rs[0][0]))}`; sub.classList.remove('open'); }
+    else { sub.textContent = 'Сегодня закрыто'; sub.classList.remove('open'); }
+  });
+  document.querySelectorAll('[data-lead]').forEach(el => {
+    const best = Object.entries(PLACES).filter(e => !e[1].hidden).sort((a, b) => a[1].data[sel] - b[1].data[sel])[0];
+    el.innerHTML = `${sel === 0 ? 'Сейчас' : 'В ' + hh(hourOf(sel))} чище всего: <b>${best[1].name}</b>, ${r0(best[1].data[sel])} мкг/м³`;
+  });
+  // детали
+  document.querySelectorAll('[data-stat]').forEach(el => {
+    const pm = PLACES[el.dataset.stat].data[sel];
+    el.querySelector('.stat-big').innerHTML = `${r0(pm)}<small>мкг/м³ · ${word(pm)}${sel ? ' · ' + hh(hourOf(sel)) : ''}</small>`;
+    const ratio = pm / 15; el.querySelector('.stat-sub').textContent = (ratio >= 1.1 ? `В ${r1(ratio)} раза выше нормы ВОЗ` : 'В пределах нормы ВОЗ') + ` · индекс AQI ${aqi(pm)}`;
+  });
+  document.querySelectorAll('[data-hours]').forEach(el => {
+    const d = PLACES[el.dataset.hours].data;
+    const mx = Math.max(...d), seg = h0 => { const a = skyAt(h0), b = skyAt(h0 + 1); return `<span class="hr-sky" style="background:linear-gradient(${mix(a.top, a.bot, .35)},${mix(b.top, b.bot, .35)})"></span>`; };
+    let html = '';
+    d.forEach((v, i) => {
+      const h = hourOf(i), ok = v <= thr, prevOk = i > 0 && d[i - 1] <= thr, nextOk = i < 23 && d[i + 1] <= thr;
+      if (h === 0 && i > 0) html += `<div class="hr-ev day">${seg(h)}<span>Воскресенье, 20 декабря</span></div>`;
+      if (h === 8) html += `<div class="hr-ev">${seg(8)}<span><span class="ms">wb_twilight</span>Рассвет 08:13</span></div>`;
+      if (h === 17) html += `<div class="hr-ev">${seg(17)}<span><span class="ms">wb_twilight</span>Закат 17:08</span></div>`;
+      if (ok && !prevOk) { let e = i; while (e < 23 && d[e + 1] <= thr) e++; const n = e - i + 1; html += `<div class="hr-win"><span class="ms">window</span>Окно ${hh(h)}–${hh(hourOf(e + 1))}<em>· ${n} ${plural(n, 'час', 'часа', 'часов')}</em></div>`; }
+      html += `<div class="hr ${ok ? 'ok' : ''} ${ok && !prevOk ? 'run-a' : ''} ${ok && !nextOk ? 'run-b' : ''} ${i === 0 ? 'now' : ''}">${seg(h)}<span class="hr-t">${i === 0 ? 'сейчас' : hh(h)}</span><span class="hr-bar"><i style="width:${Math.max(8, v / mx * 100)}%"></i><b>${fmt(v)}</b></span><span class="hr-w">${ok ? 'можно' : word(v)}</span></div>`;
+    });
+    el.innerHTML = html;
+  });
+  // сравнение
+  document.querySelectorAll('[data-verdict]').forEach(el => { const a = cleanHours(PLACES.dom.data, thr), b = cleanHours(PLACES.medeu.data, thr), diff = b - a; el.innerHTML = diff > 0 ? `В Медеу чистого воздуха на <b>${diff} ${plural(diff, 'час', 'часа', 'часов')}</b> больше` : diff < 0 ? `Дома чистого воздуха на <b>${-diff} ${plural(-diff, 'час', 'часа', 'часов')}</b> больше` : 'Чистых часов одинаково'; });
+  document.querySelectorAll('[data-cap]').forEach(el => { const k = el.dataset.cap, d = PLACES[k].data, n = cleanHours(d, thr); el.innerHTML = `${PLACES[k].name} · ${r0(d[sel])} <span>· ${n} ${plural(n, 'чистый час', 'чистых часа', 'чистых часов')}</span>`; });
+  // правка
+  document.querySelectorAll('[data-pv]').forEach(el => { const d = PLACES[el.dataset.pv].data[sel]; el.textContent = el.closest('.d-chip') ? r0(d) : `${r0(d)} · ${word(d).toLowerCase()}`; });
+  document.querySelectorAll('[data-edit-air]').forEach(el => { const d = PLACES[state.editKey].data, pm = d[sel], n = cleanHours(d, thr); el.textContent = `${PLACES[state.editKey].name === 'Дом' ? 'Центр' : ({work:'Бостандык',school:'Алмалы'}[state.editKey] || PLACES[state.editKey].name)} · ${r0(pm)} мкг/м³ · чистых часов ${n}`; });
+  document.querySelectorAll('[data-editcap]').forEach(el => { const d = PLACES[state.editKey].data; const n = cleanHours(d, thr); el.textContent = `Сейчас ${r0(d[0])} мкг/м³, ${word(d[0]).toLowerCase()}. Чистых часов за сутки: ${n}`; });
+
+  // сцены
+  scenes.forEach(sc => {
+    if (sc.key === 'login') return;
+    if (sc.key === 'edit') { const d = PLACES[state.editKey].data; if (sc.seed !== PLACES[state.editKey].seed) { sc.seed = PLACES[state.editKey].seed; sc.build(); } sc.setTarget(hourOf(sel), d[sel], d[sel] <= thr); sc.dirty = true; return; }
+    if (sc.key === 'perm') { sc.setTarget(13, 9, true); return; }
+    const d = PLACES[sc.key].data; sc.setTarget(hourOf(sel), d[sel], d[sel] <= thr);
+  });
+  ribbons.forEach(r => r.draw());
+  // фон приложения подкрашивается небом и смогом выбранного часа
+  const sk = skyAt(hourOf(sel)), pmS = PLACES.dom.data[sel], sS = Math.min(1, Math.max(0, (pmS - 5) / 70));
+  const amb = mix(mix(sk.top, sk.bot, .5), mix('#6B5440', '#BFA685', sk.day), sS * .7);
+  document.querySelectorAll('.display').forEach(d => d.style.setProperty('--ambient', amb));
+  document.querySelectorAll('[data-heromt]').forEach(el => {
+    const pm = PLACES[el.dataset.heromt].data[sel];
+    el.querySelector('.hm-when').textContent = sel === 0 ? 'СЕЙЧАС · ' + hh(NOW) : hh(hourOf(sel));
+    const hv = el.querySelector('.hm-val'), nv = `${r0(pm)}<small>мкг/м³</small>`;
+    if (hv.innerHTML !== nv) { hv.innerHTML = nv; hv.classList.remove('tick'); void hv.offsetWidth; hv.classList.add('tick'); }
+    el.style.setProperty('--hm-dot', pm <= state.thr ? '#9CC2FF' : (pm > 35.4 ? '#E3B57E' : '#F2E3C6'));
+    el.querySelector('.hm-word').textContent = word(pm) + (pm <= state.thr ? ' · можно открыть' : '');
+  });
+}
+
+/* ================== запуск ================== */
+let scenes = [], ribbons = [];
+const Q = new URLSearchParams(location.search); if (Q.has('sel')) { state.sel = +Q.get('sel'); state.scrubbing = true; }
+function init() {
+  scenes = [...document.querySelectorAll('canvas.scene')].map(c => new Scene(c));
+  ribbons = [...document.querySelectorAll('canvas.ribbon')].map(c => new Ribbon(c));
+  scenes.forEach(sc => { if (sc.key === 'perm') { sc.hour = 13; sc.pm = 9; } else if (PLACES[sc.key]) { sc.hour = NOW; sc.pm = PLACES[sc.key].data[0]; } });
+  document.querySelectorAll('[data-picks] .pick').forEach(pk => pk.addEventListener('click', () => {
+    document.querySelectorAll('[data-picks] .pick').forEach(x => x.classList.toggle('on', x === pk)); state.editKey = pk.dataset.k; renderAll();
+  }));
+  const edName = document.getElementById('ed-name'), edLat = document.getElementById('ed-lat'), edLon = document.getElementById('ed-lon');
+  function validateEdit() {
+    if (!edName) return;
+    const num = (v, lo, hi) => /^-?\d{1,3}(\.\d+)?$/.test(v.trim()) && +v >= lo && +v <= hi;
+    const okLat = num(edLat.value, 40, 56), okLon = num(edLon.value, 46, 88), okName = edName.value.trim().length > 0;
+    document.getElementById('f-lat').classList.toggle('error', !okLat); document.getElementById('f-lon').classList.toggle('error', !okLon);
+    const err = document.getElementById('ed-err');
+    err.textContent = !okLat ? 'Широта — число от 40 до 56, например 43.238' : !okLon ? 'Введите число, например 77.058' : '';
+    const nm = document.querySelector('[data-edit-name]'); nm.textContent = okName ? edName.value : 'Без названия'; nm.classList.toggle('empty', !okName);
+    document.querySelector('.save-btn').disabled = !(okLat && okLon && okName);
+  }
+  [edName, edLat, edLon].forEach(x => x && x.addEventListener('input', validateEdit)); validateEdit();
+  document.querySelectorAll('[data-chips] .chip').forEach(ch => ch.addEventListener('click', () => {
+    document.querySelectorAll('[data-chips] .chip').forEach(c => { c.classList.remove('on'); const m = c.querySelector('.ms'); if (m) m.remove(); });
+    ch.classList.add('on'); ch.insertAdjacentHTML('afterbegin', '<span class="ms">check</span>'); state.editKey = ch.dataset.k; renderAll();
+  }));
+  document.querySelectorAll('.content').forEach(c => { const cv = c.querySelector('.hero canvas'); if (cv) c.addEventListener('scroll', () => { cv.style.transform = `translateY(${c.scrollTop * .45}px)`; }); });
+  document.querySelectorAll('.seg2').forEach(sg => sg.querySelectorAll('div').forEach((d, k) => d.addEventListener('click', () => {
+    sg.classList.toggle('reg', k === 1); sg.querySelectorAll('div').forEach((x, m) => x.classList.toggle('on', m === k));
+    const b = sg.parentElement.querySelector('.btn.filled'); if (b) b.textContent = k ? 'Создать аккаунт' : 'Войти';
+    const f = sg.parentElement.querySelector('.forgot'); if (f) f.style.visibility = k ? 'hidden' : 'visible';
+  })));
+  renderAll();
+  if (Q.has('sd')) setTimeout(() => { document.querySelector('#detail .content').scrollTop = +Q.get('sd'); }, 50);
+  if (Q.has('sel')) scenes.forEach(sc => { if (sc.key !== 'login') { sc.hour = sc.hourT; sc.pm = sc.pmT; sc.open = sc.openT; sc.dirty = true; } });
+  const t0 = performance.now();
+  (function loop(now) {
+    scenes.forEach(sc => {
+      if (sc.key === 'login') {
+        const t = ((now - t0) / 1000) % 24, i = Math.floor(t), f = t - i, a = CENTER[i], b = CENTER[(i + 1) % 24], pm = a + (b - a) * f;
+        sc.hour = sc.hourT = (NOW + t) % 24; sc.pm = sc.pmT = pm; sc.openT = pm <= state.thr ? 1 : 0; sc.dirty = true;
+        if (sc._i !== i) { sc._i = i; const v = CENTER[i];
+          const set = (k, x) => { const el = document.querySelector(k); if (el) el.textContent = x; };
+          set('[data-tick-time]', hh(hourOf(i))); set('[data-tick-val]', r0(v)); set('[data-tick-word]', v <= state.thr ? 'форточку можно открыть' : v <= 35.4 ? 'горы в дымке' : 'гор не видно');
+          const tk = document.querySelector('.ticker'); if (tk) tk.style.setProperty('--tick-dot', v <= state.thr ? '#9CC2FF' : v > 35.4 ? '#E3B57E' : '#F2E3C6'); }
+      }
+      sc.step();
+    });
+    requestAnimationFrame(loop);
+  })(t0);
+}
+window.addEventListener('resize', () => { scenes.forEach(s => s.resize()); ribbons.forEach(r => { r.resize(); r.draw(); }); });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(init);
+</script>
+</body>
+</html>

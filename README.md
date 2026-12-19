@@ -6,7 +6,7 @@
 
 ## Основные возможности
 
-- **24-часовая лента окон проветривания (`WindowStrip`)**: вертикальные створки (открыто — зелёным, закрыто — со штриховкой для доступности), линия лимита, отметка «сейчас», тап по любому часу.
+- **24-часовая лента `DayRibbon`**: 24 столбика PM2.5 / AQI, перетаскиваемый порог-лимит, окна проветривания (открыто — цвет, закрыто — со штриховкой для доступности), отметка «сейчас», тап по часу.
 - **Живой ползунок лимита PM2.5 / US AQI**: мгновенный пересчёт окон с анимацией и сохранением в DataStore (с debounce 300 мс).
 - **Полный CRUD по местам**: создание, просмотр деталей, редактирование и удаление (с пресетами районов Алматы и геолокацией).
 - **Сравнение точек (например, Центр vs Медеу)**: наглядно показывает разницу в часах чистого воздуха между городом и горами.
@@ -15,23 +15,40 @@
 - **Безопасный UX**: подтверждения для всех необратимых действий (выход из аккаунта, удаление места, уход с несохранённой формы).
 - **Светлая и тёмная темы**, адаптация под landscape (`Today` и `Compare` в 2 колонки), русский интерфейс (`strings.xml`).
 
+## Дизайн «Вид из окна»
+
+Полное описание — в [DESIGN.md](./DESIGN.md). Кратко:
+
+- **Палитра «Небо и смог»**: `primary` `#2F6FDB` (небо, чистый воздух), `tertiary` смог `#8C6B45`; красный используется только для удаления и ошибок.
+- **Шрифт Onest** (SIL OFL 1.1), лицензия — [`licenses/Onest-OFL.txt`](./licenses/Onest-OFL.txt), файлы в `res/font/`.
+- **Живая сцена `WindowScene`**: горы, город, смог-инверсия над городом; форточка открывается в «чистые» часы (состояние считает `SkyModel`).
+- **`DayRibbon`** — лента из 24 столбиков с перетаскиваемым порогом; **`CompareStrip`** — сравнение двух точек; **`HourTimeline`** — почасовая шкала на экране места.
+- **Плавающая стеклянная навигация** `FloatingNavBar`: Вид / Окна / Сравнить / Настройки.
+- **Тёмная тема** (ночное небо, тёплый смог) и **альбомная раскладка** (Today и Compare в 2 колонки).
+
 ## Скриншоты
 
-> Добавьте 4–6 скриншотов в папку `docs/screenshots/` (включая тёмную тему) и раскомментируйте ссылки:
-> - Today (светлая тема)
-> - Today (тёмная тема)
-> - Places (список мест)
-> - PlaceEdit (валидация и пресеты Алматы)
-> - Compare (Центр vs Медеу)
-> - Диалог подтверждения выхода
+| | |
+|---|---|
+| ![Вход](docs/screenshots/01_auth.png) 01 — вход | ![Вид](docs/screenshots/02_today.png) 02 — «Вид» (сцена и лента) |
+| ![Окна](docs/screenshots/03_places.png) 03 — «Окна» (места) | ![Детали](docs/screenshots/04_detail.png) 04 — детали места |
+| ![Сравнить](docs/screenshots/05_compare.png) 05 — «Сравнить» | ![Тёмная тема](docs/screenshots/06_dark.png) 06 — тёмная тема |
 
 ## Демо-видео
 
-> Добавьте ссылку на 2-минутное демо-видео (вход → лента и ползунок → добавление места → уведомление → сравнение → выход с диалогом).
+Ссылка на видео: TODO
 
 ## Скачать APK
 
-> После создания релиза: `Releases → AirWindow 1.0 → app-debug.apk`.
+Debug APK: GitHub Releases → app-debug.apk (TODO ссылка)
+
+Сборка локально:
+
+```bash
+./gradlew assembleDebug
+```
+
+Результат: `app/build/outputs/apk/debug/app-debug.apk`. Требуется Android 8.0+ (**minSdk 26**).
 
 ## Архитектура
 
@@ -79,7 +96,8 @@ kz.airwindow
    ├─ MainActivity.kt                 // Single-Activity, только тема + AppNavHost
    ├─ navigation/                     // AppNavHost, Routes
    ├─ theme/                          // Color, Type, Shape, Spacing, Theme
-   ├─ components/                     // WindowStrip, NextWindowCard, LimitSlider, PlaceRow, AirBottomBar, StateViews, UiText
+   ├─ components/                     // StateViews, UiText
+   │  └─ scene/                       // SkyModel, WindowScene, DayRibbon (+CompareStrip), HourTimeline, AirDecor (FloatingNavBar), AirTextField
    ├─ root/                           // RootViewModel
    ├─ auth/                           // AuthScreen, AuthViewModel, AuthUiState
    ├─ today/                          // TodayScreen, TodayViewModel, TodayUiState
@@ -103,6 +121,14 @@ kz.airwindow
    ```
    Готовый APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
+### Firebase
+
+- `app/google-services.json` **не хранится в git** (указан в `.gitignore`) — каждый разработчик скачивает свой из Firebase Console.
+- Правила Firestore — [`firestore.rules`](./firestore.rules): owner-only доступ `users/{uid}/...` (читать и писать может только владелец `uid`). Деплой:
+  ```bash
+  firebase deploy --only firestore:rules
+  ```
+
 ## Библиотеки
 
 - Jetpack Compose + Material 3 (BOM `2024.12.01`)
@@ -116,7 +142,7 @@ kz.airwindow
 - Kotlin Coroutines (`1.8.1`)
 - Firebase BOM (`33.7.0`): Auth, Firestore, Cloud Messaging
 - Play Services Location (`21.3.0`)
-- Core Library Desugaring (`2.1.4`) для `java.time` на API 24+
+- Core Library Desugaring (`2.1.4`) для `java.time` на API 26+
 - Unit tests: JUnit 4, Coroutines Test, Turbine, MockK
 
 ## Таблица навыков (рубрика курса → файл)
@@ -134,7 +160,7 @@ kz.airwindow
 | AR-9 | Single-Activity (только тема + `NavHost`) | `presentation/MainActivity.kt` |
 | AR-10 | Зарегистрированный `Service` | `data/push/AirAlertService.kt`, `AndroidManifest.xml` |
 | FN-2 | Полный CRUD по местам | `presentation/places/`, `placedetail/`, `placeedit/` |
-| FN-3 | 7 экранов + аргументы `place/{placeId}`, `placeEdit?placeId={id}` | `presentation/navigation/AppNavHost.kt`, `Routes.kt` |
+| FN-3 | 7 экранов + 4 вкладки (Вид / Окна / Сравнить / Настройки) + аргументы `place/{placeId}`, `placeEdit?placeId={id}` | `presentation/navigation/AppNavHost.kt`, `Routes.kt` |
 | FN-4 | REST API (Retrofit + kotlinx.serialization) | `data/remote/AirQualityApi.kt`, `dto/AirQualityDto.kt` |
 | FN-5 | Loading / Empty / Error + Retry на data-экранах | `TodayScreen.kt`, `PlacesScreen.kt`, `PlaceDetailScreen.kt`, `CompareScreen.kt` |
 | FN-6 | Room (`Entity`, `DAO` с `Flow`, `Database`) | `data/local/AirDatabase.kt`, `dao/Daos.kt`, `entity/Entities.kt` |
@@ -146,7 +172,7 @@ kz.airwindow
 | FN-12 | Runtime permissions (`POST_NOTIFICATIONS`, `ACCESS_COARSE_LOCATION`) с объяснением и fallback | `PlaceDetailScreen.kt`, `PlaceEditScreen.kt` |
 | FN-13 | Firebase Auth (вход, регистрация, выход, сессия) | `data/repository/AuthRepositoryImpl.kt`, `presentation/auth/` |
 | FN-14 | Firestore `users/{uid}/places/{id}` + owner-only rules | `data/remote/firestore/PlaceRemoteSource.kt`, `firestore.rules` |
-| UI-1..UI-10 | Compose, `LazyColumn(key)`, своя M3 тема, светлая/тёмная, landscape, a11y, анимации, hoisting | `presentation/theme/`, `presentation/components/WindowStrip.kt`, `TodayScreen.kt`, `CompareScreen.kt` |
+| UI-1..UI-10 | Compose, `LazyColumn(key)`, своя M3 тема, светлая/тёмная, landscape, a11y, анимации, hoisting | `presentation/theme/`, `presentation/components/scene/` (`WindowScene.kt`, `DayRibbon.kt`, `AirDecor.kt`), `TodayScreen.kt`, `CompareScreen.kt` |
 | CQ-1..CQ-4 | `data class`/`sealed interface`, 0 `!!`, SOLID, строки в `strings.xml` | Весь проект, `res/values/strings.xml` |
 
 ## Источник данных
