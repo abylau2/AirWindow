@@ -36,7 +36,8 @@
 
 ## Демо-видео
 
-Ссылка на видео: TODO
+2-минутное демо основного сценария (`airwindow-demo.mp4` — в релизе `v1.0`):
+https://github.com/abylau2/AirWindow/releases/tag/v1.0
 
 ## Скачать APK
 
