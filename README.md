@@ -36,7 +36,9 @@
 
 ## Демо-видео
 
-Демо основного сценария (2:35): https://github.com/abylau2/AirWindow/releases/download/v1.0/airwindow-demo.mov
+Демо основного сценария (2:35), смотреть в браузере: https://drive.google.com/file/d/18y_woXoOiUyEk4-nSup2XyQQ4gWlAhqe/view?usp=share_link
+
+Тот же файл в релизе GitHub (скачать): https://github.com/abylau2/AirWindow/releases/download/v1.0/airwindow-demo.mov
 
 Все файлы релиза (видео и APK): https://github.com/abylau2/AirWindow/releases/tag/v1.0
 
@@ -65,6 +67,19 @@ presentation → domain : ViewModel вызывает UseCase
 data         → domain : Impl реализует интерфейс репозитория
 domain       → ничего : чистый Kotlin (+ java.time, coroutines-core)
 ```
+
+### Одно нажатие через все слои: «Сохранить» новое место
+
+1. `PlaceEditScreen` по нажатию «Сохранить» отправляет событие `PlaceEditEvent.Save` в `PlaceEditViewModel.onEvent()` (UDF: экран не знает про данные).
+2. `PlaceEditViewModel.save()` проверяет форму через `ValidatePlaceUseCase` (пустое имя, длина, широта/долгота). Ошибки уходят в `PlaceEditUiState` и показываются под полями.
+3. Если всё верно, ViewModel собирает доменную модель `Place` и в `viewModelScope` вызывает `AddPlaceUseCase` (или `UpdatePlaceUseCase` при редактировании).
+4. Use case обращается к интерфейсу `PlaceRepository` из `domain/repository/`, а Hilt подставляет реализацию `PlaceRepositoryImpl` из `data/`.
+5. `PlaceRepositoryImpl.upsert()` на `Dispatchers.IO` пишет `PlaceEntity` в Room (`PlaceDao.upsert`) и, если пользователь вошёл, документ в Firestore `users/{uid}/places/{id}` через `PlaceRemoteSource`.
+6. `PlaceDao.observeAll()` — это `Flow`: Room сам выдаёт новый список. `PlacesViewModel` получает его через `ObservePlacesUseCase`, превращает в `StateFlow<PlacesUiState>` (`stateIn` + `catch`), и сетка «Окна» перерисовывается с новой плиткой.
+
+### Офлайн-кэш прогноза
+
+Экраны читают прогноз только из Room (`ObserveForecastUseCase` → `HourDao.observeByPlace`). `RefreshForecastUseCase` обновляет его: `AirRepositoryImpl.refreshForecast()` на `Dispatchers.IO` берёт свежие данные из Room, если им меньше 30 минут, иначе запрашивает Open-Meteo через Retrofit и заменяет часы места в Room. Без сети на экране остаются последние данные с баннером «нет сети / данные устарели»; если кэша нет совсем — Error + «Повторить».
 
 ### Дерево пакетов (`app/src/main/java/kz/airwindow/`)
 
@@ -151,6 +166,7 @@ kz.airwindow
 
 | ID | Требование | Файл |
 |---|---|---|
+| FN-1 | Debug APK ставится на чистый эмулятор, основной сценарий работает | [Release v1.0](https://github.com/abylau2/AirWindow/releases/tag/v1.0) → `AirWindow-debug.apk` |
 | AR-1 | Пакеты `presentation/`, `domain/`, `data/`, `di/` | `app/src/main/java/kz/airwindow/` |
 | AR-2 | Чистый `domain/` без Android/Room/Retrofit/Firebase | `domain/**` |
 | AR-3 | Интерфейсы в `domain/`, реализации в `data/` | `domain/repository/Repositories.kt`, `data/repository/*Impl.kt` |
@@ -176,6 +192,20 @@ kz.airwindow
 | FN-14 | Firestore `users/{uid}/places/{id}` + owner-only rules | `data/remote/firestore/PlaceRemoteSource.kt`, `firestore.rules` |
 | UI-1..UI-10 | Compose, `LazyColumn(key)`, своя M3 тема, светлая/тёмная, landscape, a11y, анимации, hoisting | `presentation/theme/`, `presentation/components/scene/` (`WindowScene.kt`, `DayRibbon.kt`, `AirDecor.kt`), `TodayScreen.kt`, `CompareScreen.kt` |
 | CQ-1..CQ-4 | `data class`/`sealed interface`, 0 `!!`, SOLID, строки в `strings.xml` | Весь проект, `res/values/strings.xml` |
+
+## Тесты
+
+```bash
+./gradlew testDebugUnitTest   # unit-тесты
+./gradlew lint                # 0 ошибок
+```
+
+| Тест | Что проверяет |
+|---|---|
+| `domain/ComputeWindowsUseCaseTest.kt` (7 тестов) | поиск «чистых окон» по часам и порогу |
+| `domain/ValidatePlaceUseCaseTest.kt` | валидация имени и координат места |
+| `domain/AirRepositoryImplTest.kt` | свежий кэш Room не идёт в сеть; `IOException` → ошибка «нет сети» |
+| `presentation/PlacesViewModelTest.kt` | состояния Empty / Data / Error и подтверждение удаления места |
 
 ## Источник данных
 
