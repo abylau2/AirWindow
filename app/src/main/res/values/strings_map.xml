@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Точка на карте</string>
+    <string name="map_close_cd">Закрыть карту</string>
+    <string name="map_pick">Выбрать эту точку</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
+    <string name="map_coords">%1$s, %2$s</string>
+</resources>
