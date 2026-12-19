@@ -1,0 +1,117 @@
+package kz.airwindow.presentation
+
+import app.cash.turbine.test
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kz.airwindow.domain.model.Place
+import kz.airwindow.domain.usecase.place.DeletePlaceUseCase
+import kz.airwindow.domain.usecase.place.ObservePlacesUseCase
+import kz.airwindow.presentation.places.PlacesContent
+import kz.airwindow.presentation.places.PlacesEvent
+import kz.airwindow.presentation.places.PlacesViewModel
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.IOException
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PlacesViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private val observePlaces: ObservePlacesUseCase = mockk()
+    private val deletePlace: DeletePlaceUseCase = mockk()
+
+    private val samplePlace = Place(
+        id = "p1",
+        name = "Дом",
+        district = "Центр",
+        lat = 43.24,
+        lon = 76.89,
+        notify = false,
+        updatedAt = 100L,
+    )
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `emits Empty when list is empty`() = runTest {
+        every { observePlaces() } returns flowOf(emptyList())
+        val vm = PlacesViewModel(observePlaces, deletePlace)
+
+        vm.state.test {
+            assertEquals(PlacesContent.Loading, awaitItem().content)
+            assertEquals(PlacesContent.Empty, awaitItem().content)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `emits Data when places are returned`() = runTest {
+        every { observePlaces() } returns flowOf(listOf(samplePlace))
+        val vm = PlacesViewModel(observePlaces, deletePlace)
+
+        vm.state.test {
+            assertEquals(PlacesContent.Loading, awaitItem().content)
+            val data = awaitItem().content as PlacesContent.Data
+            assertEquals(1, data.places.size)
+            assertEquals("Дом", data.places.first().name)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `emits Error when flow throws`() = runTest {
+        every { observePlaces() } returns flow { throw IOException("boom") }
+        val vm = PlacesViewModel(observePlaces, deletePlace)
+
+        vm.state.test {
+            assertEquals(PlacesContent.Loading, awaitItem().content)
+            assertTrue(awaitItem().content is PlacesContent.Error)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `ask delete sets dialog target and confirm invokes deletePlace`() = runTest {
+        every { observePlaces() } returns flowOf(listOf(samplePlace))
+        coEvery { deletePlace("p1") } returns Result.success(Unit)
+        val vm = PlacesViewModel(observePlaces, deletePlace)
+
+        vm.state.test {
+            awaitItem() // Loading
+            awaitItem() // Data
+
+            vm.onEvent(PlacesEvent.AskDelete(samplePlace))
+            assertEquals(samplePlace, awaitItem().placeToDelete)
+
+            vm.onEvent(PlacesEvent.ConfirmDelete)
+            advanceUntilIdle()
+            val after = expectMostRecentItem()
+            assertNull(after.placeToDelete)
+            coVerify(exactly = 1) { deletePlace("p1") }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+}
