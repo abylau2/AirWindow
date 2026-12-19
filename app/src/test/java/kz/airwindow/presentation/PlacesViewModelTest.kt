@@ -18,6 +18,7 @@ import kz.airwindow.domain.model.Place
 import kz.airwindow.domain.model.UserSettings
 import kz.airwindow.domain.usecase.air.ComputeWindowsUseCase
 import kz.airwindow.domain.usecase.air.ObserveForecastUseCase
+import kz.airwindow.domain.usecase.air.RefreshForecastUseCase
 import kz.airwindow.domain.usecase.place.DeletePlaceUseCase
 import kz.airwindow.domain.usecase.settings.ObserveSettingsUseCase
 import java.time.Clock
@@ -43,6 +44,7 @@ class PlacesViewModelTest {
     private val deletePlace: DeletePlaceUseCase = mockk()
 
     private val observeForecast: ObserveForecastUseCase = mockk()
+    private val refreshForecast: RefreshForecastUseCase = mockk(relaxed = true)
     private val observeSettings: ObserveSettingsUseCase = mockk()
     private val clock: Clock = Clock.fixed(Instant.parse("2026-01-01T07:00:00Z"), ZoneId.of("Asia/Almaty"))
 
@@ -50,6 +52,7 @@ class PlacesViewModelTest {
         observePlaces,
         deletePlace,
         observeForecast,
+        refreshForecast,
         ComputeWindowsUseCase(),
         observeSettings,
         clock,

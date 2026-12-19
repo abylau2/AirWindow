@@ -10,23 +10,19 @@
     <string name="auth_ticker_hazy">горы в дымке</string>
     <string name="auth_ticker_open">форточку можно открыть</string>
     <string name="compare_verdict_more">В %1$s чистого воздуха на %2$s больше</string>
-    <plurals name="compare_hours_amount">
-        <item quantity="one">%d час</item>
-        <item quantity="few">%d часа</item>
-        <item quantity="many">%d часов</item>
-        <item quantity="other">%d часа</item>
-    </plurals>
-    <plurals name="compare_clean_hours">
-        <item quantity="one">%d чистый час</item>
-        <item quantity="few">%d чистых часа</item>
-        <item quantity="many">%d чистых часов</item>
-        <item quantity="other">%d чистых часа</item>
-    </plurals>
+    <string name="plural_hour_one">%1$d час</string>
+    <string name="plural_hour_few">%1$d часа</string>
+    <string name="plural_hour_many">%1$d часов</string>
+    <string name="plural_clean_hour_one">%1$d чистый час</string>
+    <string name="plural_clean_hour_few">%1$d чистых часа</string>
+    <string name="plural_clean_hour_many">%1$d чистых часов</string>
     <string name="compare_caption">%1$s · %2$s · %3$s</string>
     <string name="compare_caption_no_value">%1$s · %2$s</string>
     <string name="compare_scene_cd">%1$s, %2$s</string>
     <string name="compare_hour_label">%1$02d</string>
     <string name="compare_pick_label">Место</string>
+    <string name="compare_swap_cd">Поменять местами</string>
+    <string name="compare_hour_pill">%1$s · %2$s %3$s / %4$s %5$s %6$s</string>
     <string name="settings_footer_data">Данные о воздухе: Open-Meteo (CC BY 4.0)</string>
     <string name="settings_footer_font">Шрифт Onest (SIL OFL)</string>
     <string name="settings_row_metric">Показатель</string>

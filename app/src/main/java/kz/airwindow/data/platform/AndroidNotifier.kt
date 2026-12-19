@@ -74,6 +74,15 @@ class AndroidNotifier @Inject constructor(
         showRawAlert(title = title, body = body, placeId = place.id)
     }
 
+    override fun showAiringDone(placeName: String, placeId: String?) {
+        val label = placeName.ifBlank { context.getString(R.string.app_name) }
+        showRawAlert(
+            title = context.getString(R.string.airing_done_title),
+            body = context.getString(R.string.airing_done_body, label),
+            placeId = placeId,
+        )
+    }
+
     override fun showRawAlert(title: String, body: String, placeId: String?) {
         if (!hasPermission()) return
         ensureChannel()

@@ -28,7 +28,6 @@ import kz.airwindow.presentation.components.UiText
 import kz.airwindow.presentation.components.toUiText
 import java.time.Clock
 import java.time.LocalDateTime
-import java.time.ZoneId
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -43,11 +42,12 @@ class CompareViewModel @Inject constructor(
     @DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
-    private val almatyZone = ZoneId.of("Asia/Almaty")
     private val selectedIds = MutableStateFlow<Pair<String?, String?>>(null to null)
     private val retryTrigger = MutableStateFlow(0)
     private val errorState = MutableStateFlow<UiText?>(null)
-    private val refreshedIds = mutableSetOf<String>()
+    private val inFlightIds = mutableSetOf<String>()
+
+    private var lastPair: Pair<String?, String?> = null to null
 
     private val baseFlow = combine(
         observePlaces().catch { emit(emptyList()) },
@@ -59,8 +59,9 @@ class CompareViewModel @Inject constructor(
         val placeB = places.firstOrNull { it.id == sel.second && it.id != placeA?.id }
             ?: places.firstOrNull { it.id != placeA?.id }
 
-        if (placeA != null && refreshedIds.add(placeA.id)) refreshPlace(placeA)
-        if (placeB != null && refreshedIds.add(placeB.id)) refreshPlace(placeB)
+        lastPair = placeA?.id to placeB?.id
+        if (placeA != null) refreshPlace(placeA, force = false)
+        if (placeB != null) refreshPlace(placeB, force = false)
 
         Triple(places, settings, placeA to placeB)
     }
@@ -82,7 +83,7 @@ class CompareViewModel @Inject constructor(
                 } else if (hoursA.isEmpty() && hoursB.isEmpty()) {
                     CompareUiState(CompareContent.Loading)
                 } else {
-                    val now = LocalDateTime.now(clock.withZone(almatyZone))
+                    val now = LocalDateTime.now(clock)
                     val result = compareRegions(
                         placeA = placeA,
                         hoursA = hoursA,
@@ -113,7 +114,7 @@ class CompareViewModel @Inject constructor(
     fun onEvent(event: CompareEvent) {
         when (event) {
             CompareEvent.Retry -> {
-                refreshedIds.clear()
+                inFlightIds.clear()
                 errorState.value = null
                 retryTrigger.update { it + 1 }
             }
@@ -123,13 +124,25 @@ class CompareViewModel @Inject constructor(
             is CompareEvent.SelectPlaceB -> {
                 selectedIds.update { it.copy(second = event.placeId) }
             }
+            CompareEvent.SwapPlaces -> {
+                val (aId, bId) = lastPair
+                if (aId != null && bId != null) {
+                    selectedIds.value = bId to aId
+                }
+            }
         }
     }
 
-    private fun refreshPlace(place: Place) {
+    private fun refreshPlace(place: Place, force: Boolean) {
+        if (!inFlightIds.add(place.id)) return
         viewModelScope.launch {
-            refreshForecast(place, force = false).onFailure { err ->
-                errorState.value = err.toUiText()
+            try {
+                refreshForecast(place, force = force).fold(
+                    onSuccess = { errorState.value = null },
+                    onFailure = { err -> errorState.value = err.toUiText() },
+                )
+            } finally {
+                inFlightIds.remove(place.id)
             }
         }
     }

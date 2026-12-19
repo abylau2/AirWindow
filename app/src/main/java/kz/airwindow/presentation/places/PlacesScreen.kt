@@ -201,7 +201,7 @@ fun PlacesScreen(
                     hour = hour,
                     pm25 = null,
                     isOpen = false,
-                    seed = sceneSeedOf(target.id),
+                    seed = sceneSeedOf(target.id, target.name, target.district),
                     frame = SceneFrame.Framed,
                     blinds = true,
                     modifier = Modifier
@@ -280,7 +280,7 @@ private fun PlaceTileItem(
             hour = hour,
             pm25 = tile.pm25,
             isOpen = tile.isOpen,
-            seed = sceneSeedOf(tile.place.id),
+            seed = sceneSeedOf(tile.place.id, tile.place.name, tile.place.district),
             frame = SceneFrame.Framed,
             modifier = Modifier
                 .fillMaxWidth()

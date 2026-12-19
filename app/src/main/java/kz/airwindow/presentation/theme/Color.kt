@@ -11,6 +11,9 @@ private val SkyLight = Color(0xFF2F6FDB)
 private val SkyDark = Color(0xFF8DB4FF)
 private val SmogLight = Color(0xFF8C6B45)
 private val SmogDark = Color(0xFFC9A77F)
+private val FestiveGold = Color(0xFFE9B949)
+private val FestiveGoldSoft = Color(0xFFFFDE8A)
+private val FestiveSmog = Color(0xFFC99D6F)
 
 val AirLightColorScheme = lightColorScheme(
     primary = SkyLight,
@@ -76,6 +79,38 @@ val AirDarkColorScheme = darkColorScheme(
     onErrorContainer = Color(0xFFF9DEDC),
 )
 
+val AirNewYearColorScheme = darkColorScheme(
+    primary = FestiveGold,
+    onPrimary = Color(0xFF241A02),
+    primaryContainer = Color(0xFF3E3112),
+    onPrimaryContainer = Color(0xFFFFEAB3),
+    secondary = Color(0xFF8CC4C9),
+    onSecondary = Color(0xFF0A2428),
+    secondaryContainer = Color(0xFF1A3A40),
+    onSecondaryContainer = Color(0xFFD6F1F4),
+    tertiary = FestiveSmog,
+    onTertiary = Color(0xFF33210E),
+    tertiaryContainer = Color(0xFF362719),
+    onTertiaryContainer = Color(0xFFF3E2CE),
+    background = Color(0xFF0B161A),
+    onBackground = Color(0xFFEFF4F6),
+    surface = Color(0xFF0B161A),
+    onSurface = Color(0xFFEFF4F6),
+    surfaceVariant = Color(0xFF1D2E34),
+    onSurfaceVariant = Color(0xFF9FB2B8),
+    surfaceContainerLowest = Color(0xFF070F12),
+    surfaceContainerLow = Color(0xFF122228),
+    surfaceContainer = Color(0xFF182A31),
+    surfaceContainerHigh = Color(0xFF21363E),
+    surfaceContainerHighest = Color(0xFF2A424B),
+    outline = Color(0xFF566D75),
+    outlineVariant = Color(0xFF24373E),
+    error = Color(0xFFF08A8A),
+    onError = Color(0xFF561212),
+    errorContainer = Color(0xFF7B1F22),
+    onErrorContainer = Color(0xFFFFDADA),
+)
+
 /**
  * Смысловые цвета воздуха. Имена open/closed/warn/bad сохранены, чтобы не ломать вызовы:
  * open — можно открыть (небо), closed/warn/bad — оттенки смога.
@@ -111,4 +146,15 @@ val DarkExtendedColors = ExtendedColors(
     glow = Color(0xFF9CC2FF),
 )
 
+val NewYearExtendedColors = ExtendedColors(
+    open = FestiveGold,
+    openContainer = Color(0xFF3E3112),
+    closed = FestiveSmog.copy(alpha = 0.44f),
+    warn = FestiveSmog,
+    bad = Color(0xFFE2B98B),
+    smogSoft = Color(0xFF362719),
+    glow = FestiveGoldSoft,
+)
+
 val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
+val LocalFestiveTheme = staticCompositionLocalOf { false }

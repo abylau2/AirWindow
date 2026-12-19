@@ -1,9 +1,14 @@
 package kz.airwindow.presentation.components.scene
 
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint
+import android.graphics.drawable.BitmapDrawable
 import android.view.MotionEvent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -50,10 +56,19 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
 
 private const val ALMATY_LAT = 43.2389
 private const val ALMATY_LON = 76.8897
+
+data class MapPlacePin(
+    val name: String,
+    val lat: Double,
+    val lon: Double,
+    val isClean: Boolean?,
+    val subtitle: String? = null,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +77,7 @@ fun MapPickerDialog(
     initialLon: Double?,
     onPick: (lat: Double, lon: Double) -> Unit,
     onDismiss: () -> Unit,
+    savedPins: List<MapPlacePin> = emptyList(),
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -92,6 +108,7 @@ fun MapPickerDialog(
                 // Родительский диалог не должен перехватывать жесты карты.
                 setOnTouchListener { v, ev ->
                     if (ev.action == MotionEvent.ACTION_DOWN) v.parent?.requestDisallowInterceptTouchEvent(true)
+                    if (ev.action == MotionEvent.ACTION_UP) v.performClick()
                     false
                 }
                 addMapListener(object : MapListener {
@@ -115,6 +132,13 @@ fun MapPickerDialog(
             }
         }
 
+        val cleanColor = MaterialTheme.colorScheme.primary.toArgb()
+        val smogColor = MaterialTheme.colorScheme.tertiary.toArgb()
+        val unknownColor = MaterialTheme.colorScheme.outline.toArgb()
+        val ringColor = MaterialTheme.colorScheme.surface.toArgb()
+        val pinCleanLabel = stringResource(R.string.map_pin_clean)
+        val pinSmogLabel = stringResource(R.string.map_pin_smog)
+
         Surface(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 topBar = {
@@ -136,8 +160,59 @@ fun MapPickerDialog(
                             view.overlayManager.tilesOverlay.setColorFilter(
                                 if (dark) TilesOverlay.INVERT_COLORS else null,
                             )
+                            view.overlays.removeAll { it is Marker }
+                            savedPins.forEach { pin ->
+                                val dotColor = when (pin.isClean) {
+                                    true -> cleanColor
+                                    false -> smogColor
+                                    null -> unknownColor
+                                }
+                                val status = when (pin.isClean) {
+                                    true -> pinCleanLabel
+                                    false -> pinSmogLabel
+                                    null -> null
+                                }
+                                val marker = Marker(view).apply {
+                                    position = GeoPoint(pin.lat, pin.lon)
+                                    title = pin.name
+                                    subDescription = listOfNotNull(pin.subtitle, status).joinToString(" · ")
+                                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                                    icon = createPinDrawable(context, dotColor, ringColor)
+                                }
+                                view.overlays.add(marker)
+                            }
+                            view.invalidate()
                         },
                     )
+                    if (savedPins.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(8.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                                    RoundedCornerShape(12.dp),
+                                )
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+                                Text(pinCleanLabel, style = MaterialTheme.typography.labelSmall)
+                            }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.size(8.dp).background(MaterialTheme.colorScheme.tertiary, CircleShape))
+                                Text(pinSmogLabel, style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
                     Box(Modifier.align(Alignment.Center)) {
                         Box(
                             Modifier
@@ -194,4 +269,21 @@ fun MapPickerDialog(
             }
         }
     }
+}
+
+private fun createPinDrawable(
+    context: android.content.Context,
+    fillArgb: Int,
+    ringArgb: Int,
+): BitmapDrawable {
+    val density = context.resources.displayMetrics.density
+    val sizePx = (18f * density).toInt().coerceAtLeast(18)
+    val bmp = android.graphics.Bitmap.createBitmap(sizePx, sizePx, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = AndroidCanvas(bmp)
+    val r = sizePx / 2f
+    val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ringArgb }
+    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillArgb }
+    canvas.drawCircle(r, r, r, ringPaint)
+    canvas.drawCircle(r, r, r - 2.5f * density, fillPaint)
+    return BitmapDrawable(context.resources, bmp)
 }

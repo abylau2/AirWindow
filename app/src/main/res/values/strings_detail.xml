@@ -12,4 +12,13 @@
     <string name="pd_delete_text">Место удалится с фасада и из облака, напоминания для него выключатся. Вернуть не получится.</string>
     <string name="pd_keep">Оставить</string>
     <string name="pd_place_meta">%1$s · %2$s</string>
+
+    <string name="outlook_title">Прогноз на 3 дня</string>
+    <string name="outlook_today">Сегодня</string>
+    <string name="outlook_tomorrow">Завтра</string>
+    <string name="outlook_day_after">Послезавтра</string>
+    <string name="outlook_clean_hours">%1$d ч чисто</string>
+    <string name="outlook_no_windows">Без окон</string>
+    <string name="outlook_range">%1$s–%2$s</string>
+    <string name="outlook_window_short">окно %1$s–%2$s</string>
 </resources>

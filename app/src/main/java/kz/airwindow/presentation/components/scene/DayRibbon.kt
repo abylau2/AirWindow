@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,6 +108,7 @@ fun DayRibbon(
     val actDown = stringResource(R.string.ribbon_action_limit_down)
 
     val maxV = ((values.filterNotNull().maxOrNull() ?: limit) * 1.1).coerceAtLeast(limit * 1.2)
+    val currentMaxV by rememberUpdatedState(maxV)
     val currentSelect by rememberUpdatedState(onSelect)
     val currentLimitChange by rememberUpdatedState(onLimitChange)
     val currentLimit by rememberUpdatedState(limit)
@@ -154,7 +157,7 @@ fun DayRibbon(
                     onTap = { p -> select(indexAt(p.x, size.width.toFloat(), values.size, density)) },
                 )
             }
-            .pointerInput(values.size, maxV) {
+            .pointerInput(values.size) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val w = size.width.toFloat()
@@ -162,7 +165,7 @@ fun DayRibbon(
                     val g = RibbonGeometry(w, h, density)
                     val onHandle = currentLimitChange != null &&
                         down.position.x > g.x1 - 4 * density &&
-                        abs(down.position.y - g.y(currentLimit, maxV)) < 24 * density
+                        abs(down.position.y - g.y(currentLimit, currentMaxV)) < 24 * density
                     if (onHandle) {
                         dragging = true
                         down.consume()
@@ -172,7 +175,7 @@ fun DayRibbon(
                             val ch = ev.changes.firstOrNull() ?: break
                             if (!ch.pressed) break
                             ch.consume()
-                            val v = (maxV * (g.base - ch.position.y) / (g.base - g.top)).roundToInt()
+                            val v = (currentMaxV * (g.base - ch.position.y) / (g.base - g.top)).roundToInt()
                                 .coerceIn(3, (maxV * 0.95).roundToInt())
                             if (v != currentLimit.roundToInt()) {
                                 if (v == whoLimit?.roundToInt() || abs(v - lastHaptic) >= 1) {
@@ -220,16 +223,39 @@ fun DayRibbon(
             val top = g.y(value, maxV)
             val on = i == selectedIndex
             val okT = colors[i]
-            val okColor = scheme.primary.copy(alpha = if (on) 1f else 0.78f)
-            val badColor = scheme.tertiary.copy(alpha = if (on) 0.95f else 0.38f)
-            val c = androidx.compose.ui.graphics.lerp(badColor, okColor, okT)
-            drawRoundRect(c, Offset(g.cx(i) - bw / 2, top), Size(bw, g.base - top - density), CornerRadius(minOf(bw / 2, 3.5f * density)))
+            val okTop = scheme.primary.copy(alpha = if (on) 1f else 0.90f)
+            val okBot = scheme.primary.copy(alpha = if (on) 0.72f else 0.45f)
+            val badTop = scheme.tertiary.copy(alpha = if (on) 0.95f else 0.56f)
+            val badBot = scheme.tertiary.copy(alpha = if (on) 0.52f else 0.20f)
+            val cTop = androidx.compose.ui.graphics.lerp(badTop, okTop, okT)
+            val cBot = androidx.compose.ui.graphics.lerp(badBot, okBot, okT)
+            if (on) {
+                drawRoundRect(
+                    color = cTop.copy(alpha = 0.14f),
+                    topLeft = Offset(g.cx(i) - g.step * 0.48f, g.top),
+                    size = Size(g.step * 0.96f, g.base - g.top),
+                    cornerRadius = CornerRadius(4 * density),
+                )
+            }
+            drawRoundRect(
+                brush = Brush.verticalGradient(listOf(cTop, cBot), startY = top, endY = g.base),
+                topLeft = Offset(g.cx(i) - bw / 2, top),
+                size = Size(bw, (g.base - top - density).coerceAtLeast(3 * density)),
+                cornerRadius = CornerRadius(minOf(bw / 2, 4 * density)),
+            )
         }
         values.getOrNull(selectedIndex)?.let { v ->
-            val layout = measurer.measure(formatNearLimit(v, limit), boldSmall.copy(fontSize = 12.sp))
-            val x = (g.cx(selectedIndex) - layout.size.width / 2).coerceIn(g.x0, g.x1 - layout.size.width)
-            val y = (g.y(v, maxV) - layout.size.height - 2 * density).coerceAtLeast(g.top - layout.size.height)
-            drawText(layout, topLeft = Offset(x, y))
+            val pillText = formatNearLimit(v, limit)
+            val layout = measurer.measure(pillText, boldSmall.copy(color = scheme.onPrimary, fontSize = 11.sp))
+            val padH = 6 * density
+            val padV = 2 * density
+            val pw = layout.size.width + padH * 2
+            val ph = layout.size.height + padV * 2
+            val px = (g.cx(selectedIndex) - pw / 2).coerceIn(g.x0, g.x1 - pw)
+            val py = (g.y(v, maxV) - ph - 4 * density).coerceAtLeast(g.top - ph)
+            val pillColor = if (v <= limit) scheme.primary else scheme.tertiary
+            drawRoundRect(pillColor, Offset(px, py), Size(pw, ph), CornerRadius(ph / 2))
+            drawText(layout, topLeft = Offset(px + padH, py + padV))
         }
 
         // порог: пунктир и ручка
@@ -346,7 +372,8 @@ fun CompareStrip(
     fun pick(x: Float, w: Float, density: Float) {
         val x0 = 64 * density
         val x1 = w - 40 * density
-        val idx = floor((x - x0) / ((x1 - x0) / 24f)).toInt().coerceIn(0, 23)
+        val maxCount = (rows.maxOfOrNull { it.second.size } ?: 24).coerceIn(1, 24)
+        val idx = floor((x - x0) / ((x1 - x0) / 24f)).toInt().coerceIn(0, maxCount - 1)
         if (idx != currentSelected) {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             currentSelect(idx)
@@ -382,15 +409,32 @@ fun CompareStrip(
         drawLegend(measurer, listOf(scheme.primary to legendOpen, scheme.tertiary.copy(alpha = 0.55f) to legendDirty), small)
         rows.forEachIndexed { r, (name, vals) ->
             val y = topY + r * (rowH + gap) * density
-            drawText(measurer, name, Offset(8 * density, y + 4 * density), titleStyle.copy(fontSize = 13.sp))
+            val nameLayout = measurer.measure(
+                text = name,
+                style = titleStyle.copy(fontSize = 13.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                constraints = androidx.compose.ui.unit.Constraints(maxWidth = (x0 - 12 * density).toInt().coerceAtLeast(1)),
+            )
+            drawText(nameLayout, topLeft = Offset(8 * density, y + 4 * density))
             vals.take(24).forEachIndexed { i, v ->
                 val ok = v != null && v <= limit
-                val c = when {
+                val topC = when {
                     v == null -> scheme.outlineVariant
-                    ok -> scheme.primary.copy(alpha = 0.9f)
-                    else -> scheme.tertiary.copy(alpha = 0.14f + 0.6f * ((v - limit) / 45.0).coerceIn(0.0, 1.0).toFloat())
+                    ok -> scheme.primary.copy(alpha = 0.96f)
+                    else -> scheme.tertiary.copy(alpha = 0.22f + 0.58f * ((v - limit) / 45.0).coerceIn(0.0, 1.0).toFloat())
                 }
-                drawRoundRect(c, Offset(x0 + i * step + density, y), Size(step - 2 * density, rowH * density), CornerRadius(3 * density))
+                val botC = when {
+                    v == null -> scheme.outlineVariant.copy(alpha = 0.5f)
+                    ok -> scheme.primary.copy(alpha = 0.62f)
+                    else -> topC.copy(alpha = topC.alpha * 0.55f)
+                }
+                drawRoundRect(
+                    brush = Brush.verticalGradient(listOf(topC, botC), startY = y, endY = y + rowH * density),
+                    topLeft = Offset(x0 + i * step + density, y),
+                    size = Size(step - 2 * density, rowH * density),
+                    cornerRadius = CornerRadius(4 * density),
+                )
             }
             val n = vals.count { it != null && it <= limit }
             val countLayout = measurer.measure(
@@ -403,9 +447,19 @@ fun CompareStrip(
             scheme.onSurface,
             Offset(x0 + selectedIndex * step - density, topY - 4 * density),
             Size(step + 2 * density, (rows.size * (rowH + gap) - gap + 8) * density),
-            CornerRadius(4 * density),
-            style = Stroke(width = 1.5f * density),
+            CornerRadius(5 * density),
+            style = Stroke(width = 1.8f * density),
         )
+        hourLabels.getOrNull(selectedIndex)?.let { hLbl ->
+            val pillStyle = titleStyle.copy(color = scheme.onPrimary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            val lay = measurer.measure("$hLbl:00", pillStyle)
+            val pw = lay.size.width + 10 * density
+            val ph = lay.size.height + 4 * density
+            val px = (x0 + (selectedIndex + 0.5f) * step - pw / 2).coerceIn(x0, x1 - pw)
+            val py = topY - ph - 6 * density
+            drawRoundRect(scheme.primary, Offset(px, py), Size(pw, ph), CornerRadius(ph / 2))
+            drawText(lay, topLeft = Offset(px + 5 * density, py + 2 * density))
+        }
         val axisY = topY + rows.size * (rowH + gap) * density + 2 * density
         listOf(0, 6, 12, 18).forEach { i ->
             if (abs(i - selectedIndex) < 3) return@forEach

@@ -20,6 +20,7 @@ import kz.airwindow.domain.model.Place
 import kz.airwindow.domain.model.UserSettings
 import kz.airwindow.domain.usecase.air.ComputeWindowsUseCase
 import kz.airwindow.domain.usecase.air.ObserveForecastUseCase
+import kz.airwindow.domain.usecase.air.RefreshForecastUseCase
 import kz.airwindow.domain.usecase.settings.ObserveSettingsUseCase
 import kz.airwindow.presentation.components.scene.pm25FromAqi
 import kotlinx.coroutines.flow.flowOf
@@ -38,6 +39,7 @@ class PlacesViewModel @Inject constructor(
     observePlaces: ObservePlacesUseCase,
     private val deletePlace: DeletePlaceUseCase,
     observeForecast: ObserveForecastUseCase,
+    private val refreshForecast: RefreshForecastUseCase,
     computeWindows: ComputeWindowsUseCase,
     observeSettings: ObserveSettingsUseCase,
     clock: Clock,
@@ -45,6 +47,7 @@ class PlacesViewModel @Inject constructor(
 
     private val retry = MutableStateFlow(0)
     private val local = MutableStateFlow(LocalUi())
+    private val inFlightIds = mutableSetOf<String>()
 
     val state: StateFlow<PlacesUiState> = retry
         .flatMapLatest {
@@ -53,6 +56,7 @@ class PlacesViewModel @Inject constructor(
                     if (list.isEmpty()) {
                         flowOf<PlacesContent>(PlacesContent.Empty)
                     } else {
+                        list.forEach { refreshIfStale(it) }
                         val forecasts = list.map { place ->
                             observeForecast(place.id)
                                 .catch { emit(emptyList()) }
@@ -125,15 +129,30 @@ class PlacesViewModel @Inject constructor(
             TileStatus.Unknown
         } else {
             val result = computeWindows(hours, metric, settings.activeLimit, now)
-            val openNow = result.windows.firstOrNull { it.contains(now) }
-            val next = result.next
-            when {
-                openNow != null -> TileStatus.OpenUntil(openNow.endExclusive.toLocalTime())
-                next != null -> TileStatus.OpensAt(next.start.toLocalTime())
-                else -> TileStatus.ClosedToday
+            if (result.slice.isEmpty() || result.allMissing) {
+                TileStatus.Unknown
+            } else {
+                val openNow = result.windows.firstOrNull { it.contains(now) }
+                val next = result.next
+                when {
+                    openNow != null -> TileStatus.OpenUntil(openNow.endExclusive.toLocalTime())
+                    next != null -> TileStatus.OpensAt(next.start.toLocalTime())
+                    else -> TileStatus.ClosedToday
+                }
             }
         }
         return PlaceTile(place, metric, current?.valueFor(metric), pm25, status)
+    }
+
+    private fun refreshIfStale(place: Place) {
+        if (!inFlightIds.add(place.id)) return
+        viewModelScope.launch {
+            try {
+                refreshForecast(place, force = false)
+            } finally {
+                inFlightIds.remove(place.id)
+            }
+        }
     }
 
     private data class LocalUi(

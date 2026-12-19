@@ -10,6 +10,7 @@ import kz.airwindow.domain.model.Metric
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -45,7 +46,7 @@ fun AppError.toUiText(): UiText = when (this) {
 }
 
 object AirFormat {
-    private val almatyZone: ZoneId = ZoneId.of("Asia/Almaty")
+    private val almatyZone: ZoneId = ZoneOffset.ofHours(5)
 
     fun time(dateTime: LocalDateTime): String =
         dateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
@@ -79,5 +80,37 @@ object AirFormat {
     fun metricLabel(metric: Metric): String = when (metric) {
         Metric.PM25 -> stringResource(R.string.metric_pm25)
         Metric.US_AQI -> stringResource(R.string.metric_us_aqi)
+    }
+
+    /** Russian pluralization independent of device/emulator system locale. */
+    @Composable
+    fun pluralHours(count: Int): String = stringResource(
+        when (russianPluralCategory(count)) {
+            0 -> R.string.plural_hour_one
+            1 -> R.string.plural_hour_few
+            else -> R.string.plural_hour_many
+        },
+        count,
+    )
+
+    @Composable
+    fun pluralCleanHours(count: Int): String = stringResource(
+        when (russianPluralCategory(count)) {
+            0 -> R.string.plural_clean_hour_one
+            1 -> R.string.plural_clean_hour_few
+            else -> R.string.plural_clean_hour_many
+        },
+        count,
+    )
+
+    private fun russianPluralCategory(n: Int): Int {
+        val absN = kotlin.math.abs(n)
+        val mod10 = absN % 10
+        val mod100 = absN % 100
+        return when {
+            mod10 == 1 && mod100 != 11 -> 0
+            mod10 in 2..4 && mod100 !in 12..14 -> 1
+            else -> 2
+        }
     }
 }

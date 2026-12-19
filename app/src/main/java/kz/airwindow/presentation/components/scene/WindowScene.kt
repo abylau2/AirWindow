@@ -11,12 +11,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -29,10 +33,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import kz.airwindow.presentation.theme.AirTheme
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -59,9 +68,19 @@ fun WindowScene(
     modifier: Modifier = Modifier,
     frame: SceneFrame = SceneFrame.Framed,
     blinds: Boolean = false,
+    precipitation: ScenePrecipitation = ScenePrecipitation.None,
     contentDescription: String? = null,
 ) {
     val animationsOn = rememberAnimationsEnabled()
+    val festive = AirTheme.isFestive
+    val haptics = LocalHapticFeedback.current
+    var prevOpen by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(isOpen) {
+        if (prevOpen == false && isOpen) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+        prevOpen = isOpen
+    }
     val unwrapper = remember { HourUnwrapper(hour) }
     val hourTarget = unwrapper.unwrap(hour)
     val hourAnim = animateFloatAsState(
@@ -79,7 +98,7 @@ fun WindowScene(
         animationSpec = if (animationsOn) spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow) else tween(0),
         label = "sceneVent",
     )
-    val moving = animationsOn && (smogLevel(pm25) > 0.03f || isOpen || blinds)
+    val moving = animationsOn && (festive || precipitation != ScenePrecipitation.None || smogLevel(pm25) > 0.03f || isOpen || blinds)
     val time: State<Float> = if (moving) {
         rememberInfiniteTransition(label = "sceneDrift").animateFloat(
             initialValue = 0f,
@@ -106,12 +125,18 @@ fun WindowScene(
                 val geo = SceneGeometry.build(seed, size, density)
                 onDrawBehind {
                     val h = ((hourAnim.value % 24f) + 24f) % 24f
-                    drawSky(geo, h, smogAnim.value, time.value, seed)
+                    drawSky(geo, h, smogAnim.value, time.value, seed, festive)
+                    when {
+                        precipitation == ScenePrecipitation.Snow -> drawSnowfall(time.value, seed, flakes = 64)
+                        precipitation == ScenePrecipitation.Rain -> drawRain(time.value, seed)
+                        festive -> drawSnowfall(time.value, seed)
+                    }
                     when (frame) {
                         SceneFrame.Glass -> drawGlass(openAnim.value, time.value)
-                        SceneFrame.Framed -> drawFramed(openAnim.value, time.value, frameColor, handleColor)
+                        SceneFrame.Framed -> drawFramed(openAnim.value, time.value, frameColor, handleColor, geo.style)
                         SceneFrame.None -> Unit
                     }
+                    if (festive) drawFestiveGarland(time.value, frame == SceneFrame.Framed)
                     if (blinds) drawBlinds(time.value, frameColor)
                 }
             },
@@ -137,18 +162,32 @@ private class HourUnwrapper(initial: Float) {
     }
 }
 
-private class Building(val x: Float, val height: Float, val width: Float, val lit: List<Offset>)
+private class Building(
+    val x: Float,
+    val height: Float,
+    val width: Float,
+    val pitchedRoof: Boolean,
+    val lit: List<Offset>,
+)
+
+private class TreeSpot(val x: Float, val baseY: Float, val h: Float, val r: Float, val isPine: Boolean)
 
 private class SceneGeometry(
+    val style: Int,
     val far: Path,
     val mid: Path,
     val snowLine: Float,
     val buildings: List<Building>,
+    val trees: List<TreeSpot>,
+    val lamps: List<Offset>,
+    val towerX: Float?,
+    val towerBaseY: Float,
     val litSize: Size,
 ) {
     companion object {
         fun build(seed: Int, size: Size, density: Float): SceneGeometry {
             val r = SceneRandom(seed)
+            val style = abs(seed) % 5
             val w = size.width
             val h = size.height
             fun ridge(base: Float, amp: Float, n: Int, sharp: Double): Path = Path().apply {
@@ -160,34 +199,121 @@ private class SceneGeometry(
                 lineTo(w, h)
                 close()
             }
-            val far = ridge(h * 0.56f, h * 0.30f, 9, 1.4)
-            val mid = ridge(h * 0.74f, h * 0.13f, 7, 1.0)
+            val (farBase, farAmp, midBase, midAmp) = when (style) {
+                0 -> Quad(h * 0.50f, h * 0.34f, h * 0.70f, h * 0.16f) // Alpine Medeu
+                1 -> Quad(h * 0.56f, h * 0.28f, h * 0.75f, h * 0.11f) // City + Kok-Tobe
+                2 -> Quad(h * 0.60f, h * 0.22f, h * 0.76f, h * 0.12f) // Park district
+                3 -> Quad(h * 0.57f, h * 0.25f, h * 0.74f, h * 0.12f) // Old Almaty
+                else -> Quad(h * 0.68f, h * 0.15f, h * 0.80f, h * 0.08f) // Open steppe/Airport
+            }
+            val far = ridge(farBase, farAmp, if (style == 0) 11 else 8, if (style == 0) 1.55 else 1.25)
+            val mid = ridge(midBase, midAmp, 7, 1.0)
             val dp = density
             val buildings = mutableListOf<Building>()
-            var x = -4f * dp
-            while (x < w) {
-                val bw = (10f + r.next() * 22f) * dp
-                val bh = h * (0.05f + r.next() * 0.13f)
-                val lr = SceneRandom((r.next() * 1_000_000f).toInt())
-                val lit = mutableListOf<Offset>()
-                var yy = h - bh + 4f * dp
-                while (yy < h - 4f * dp) {
-                    var xx = x + 3f * dp
-                    while (xx < x + bw - 3f * dp) {
-                        if (lr.next() > 0.72f) lit += Offset(xx, yy)
-                        xx += 5f * dp
+            val trees = mutableListOf<TreeSpot>()
+            val lamps = mutableListOf<Offset>()
+
+            when (style) {
+                0 -> {
+                    // Alpine pine silhouettes + cozy mountain cabins
+                    var x = -2f * dp
+                    while (x < w + 6f * dp) {
+                        val th = h * (0.07f + r.next() * 0.11f)
+                        val tw = (7f + r.next() * 7f) * dp
+                        trees += TreeSpot(x, h, th, tw, isPine = true)
+                        x += tw * 0.72f
                     }
-                    yy += 6f * dp
+                    repeat(3) { idx ->
+                        val bx = w * (0.14f + idx * 0.31f + r.next() * 0.08f)
+                        val bw = (18f + r.next() * 10f) * dp
+                        val bh = h * (0.055f + r.next() * 0.03f)
+                        buildings += Building(bx, bh, bw, pitchedRoof = true, lit = listOf(Offset(bx + bw * 0.35f, h - bh * 0.55f), Offset(bx + bw * 0.65f, h - bh * 0.55f)))
+                    }
                 }
-                buildings += Building(x, bh, bw, lit)
-                x += bw + (1f + r.next() * 3f) * dp
+                2 -> {
+                    // Park canopies + warm streetlamps + low buildings
+                    var x = -4f * dp
+                    while (x < w) {
+                        val bw = (16f + r.next() * 20f) * dp
+                        val bh = h * (0.06f + r.next() * 0.07f)
+                        val lr = SceneRandom((r.next() * 1_000_000f).toInt())
+                        val lit = mutableListOf<Offset>()
+                        var yy = h - bh + 5f * dp
+                        while (yy < h - 5f * dp) {
+                            var xx = x + 4f * dp
+                            while (xx < x + bw - 4f * dp) {
+                                if (lr.next() > 0.68f) lit += Offset(xx, yy)
+                                xx += 6f * dp
+                            }
+                            yy += 6f * dp
+                        }
+                        buildings += Building(x, bh, bw, pitchedRoof = false, lit = lit)
+                        x += bw + (6f + r.next() * 10f) * dp
+                    }
+                    var tx = 6f * dp
+                    while (tx < w) {
+                        val rad = (9f + r.next() * 9f) * dp
+                        trees += TreeSpot(tx, h, rad * 1.4f, rad, isPine = false)
+                        if (r.next() > 0.55f) lamps += Offset(tx + rad * 0.6f, h - rad * 1.15f)
+                        tx += (22f + r.next() * 16f) * dp
+                    }
+                }
+                4 -> {
+                    // Open horizon with low airport terminal & runway edge lights
+                    var x = 0f
+                    while (x < w) {
+                        val bw = (22f + r.next() * 26f) * dp
+                        val bh = h * (0.035f + r.next() * 0.035f)
+                        buildings += Building(x, bh, bw, pitchedRoof = false, lit = listOf(Offset(x + bw * 0.4f, h - bh * 0.5f)))
+                        x += bw + (14f + r.next() * 18f) * dp
+                    }
+                    repeat(7) { idx ->
+                        lamps += Offset(w * (0.08f + idx * 0.14f), h * 0.94f)
+                    }
+                }
+                else -> {
+                    // Style 1 (City towers) & Style 3 (Old Almaty pitched-roof townhouses)
+                    val pitched = style == 3
+                    var x = -4f * dp
+                    while (x < w) {
+                        val bw = (if (pitched) 14f + r.next() * 16f else 11f + r.next() * 22f) * dp
+                        val bh = h * (if (pitched) 0.06f + r.next() * 0.08f else 0.07f + r.next() * 0.15f)
+                        val lr = SceneRandom((r.next() * 1_000_000f).toInt())
+                        val lit = mutableListOf<Offset>()
+                        var yy = h - bh + 4f * dp
+                        while (yy < h - 4f * dp) {
+                            var xx = x + 3f * dp
+                            while (xx < x + bw - 3f * dp) {
+                                if (lr.next() > 0.70f) lit += Offset(xx, yy)
+                                xx += 5f * dp
+                            }
+                            yy += 6f * dp
+                        }
+                        buildings += Building(x, bh, bw, pitchedRoof = pitched, lit = lit)
+                        x += bw + (1f + r.next() * 3f) * dp
+                    }
+                }
             }
-            return SceneGeometry(far, mid, h * 0.56f - h * 0.30f * 0.45f, buildings, Size(2f * dp, 3f * dp))
+            val towerX = if (style == 1) w * 0.76f else null
+            return SceneGeometry(
+                style = style,
+                far = far,
+                mid = mid,
+                snowLine = farBase - farAmp * 0.45f,
+                buildings = buildings,
+                trees = trees,
+                lamps = lamps,
+                towerX = towerX,
+                towerBaseY = midBase - midAmp * 0.35f,
+                litSize = Size(2f * dp, 3f * dp),
+            )
         }
     }
+
+    private data class Quad(val a: Float, val b: Float, val c: Float, val d: Float)
 }
 
-private fun DrawScope.drawSky(geo: SceneGeometry, hour: Float, s: Float, time: Float, seed: Int) {
+private fun DrawScope.drawSky(geo: SceneGeometry, hour: Float, s: Float, time: Float, seed: Int, festive: Boolean) {
     val w = size.width
     val h = size.height
     val sky = skyAt(hour)
@@ -244,8 +370,46 @@ private fun DrawScope.drawSky(geo: SceneGeometry, hour: Float, s: Float, time: F
     // вуаль: при сильном смоге дальние горы исчезают
     drawRect(lerp(sky.bottom, smog, 0.55f).copy(alpha = s.pow(1.3f) * 0.9f))
 
-    // средний хребет
+    // средний хребет + телебашня Кок-Тобе (в стиле «Центр») или канатка (в стиле «Медеу»)
     drawPath(geo.mid, lerp(Color(0xFF1E2945), Color(0xFF5D718D), day))
+    geo.towerX?.let { tx ->
+        val tb = geo.towerBaseY
+        val th = h * 0.19f
+        val towerCol = lerp(Color(0xFF283757), Color(0xFF4C5E78), day)
+        drawLine(towerCol, Offset(tx, tb), Offset(tx, tb - th), strokeWidth = 2.4f * density)
+        drawCircle(towerCol, radius = 3.8f * density, center = Offset(tx, tb - th * 0.48f))
+        drawCircle(towerCol, radius = 2.6f * density, center = Offset(tx, tb - th * 0.68f))
+        val pulse = 0.50f + 0.50f * (0.5f + 0.5f * sin(time * 2.4f))
+        drawCircle(Color(0xFFFF6B5B).copy(alpha = pulse * 0.35f), radius = 5.5f * density, center = Offset(tx, tb - th))
+        drawCircle(Color(0xFFFF6B5B).copy(alpha = pulse), radius = 2.4f * density, center = Offset(tx, tb - th))
+    }
+    if (geo.style == 0) {
+        val wireStart = Offset(0f, h * 0.72f)
+        val wireEnd = Offset(w, h * 0.46f)
+        drawLine(
+            Color.White.copy(alpha = 0.26f),
+            wireStart,
+            wireEnd,
+            strokeWidth = 1f * density,
+        )
+        // маленькая кабинка канатной дороги Медеу—Шымбулак
+        val cabT = 0.36f
+        val cabX = wireStart.x + (wireEnd.x - wireStart.x) * cabT
+        val cabY = wireStart.y + (wireEnd.y - wireStart.y) * cabT
+        val cabCol = lerp(Color(0xFF1B2B42), Color(0xFF3A4C63), day)
+        drawLine(Color.White.copy(alpha = 0.35f), Offset(cabX, cabY), Offset(cabX, cabY + 4f * density), strokeWidth = 1f * density)
+        drawRoundRect(
+            color = cabCol,
+            topLeft = Offset(cabX - 4.5f * density, cabY + 4f * density),
+            size = Size(9f * density, 6f * density),
+            cornerRadius = CornerRadius(2f * density, 2f * density),
+        )
+        drawRect(
+            color = Color(0xFFFFDE8A).copy(alpha = 0.75f * night + 0.25f * day),
+            topLeft = Offset(cabX - 2.8f * density, cabY + 5.5f * density),
+            size = Size(5.6f * density, 2.5f * density),
+        )
+    }
 
     // слой инверсии: плотный у земли, верх поднимается вместе с загрязнением
     val top = h * (0.86f - 0.62f * s)
@@ -261,12 +425,45 @@ private fun DrawScope.drawSky(geo: SceneGeometry, hour: Float, s: Float, time: F
         size = Size(w, h - top),
     )
 
-    // город, ночью горят окна
+    // город, деревья, фонари — уникальный силуэт для каждого места
     val cityCol = lerp(Color(0xFF0B111D), Color(0xFF3A4656), day)
-    val litCol = Color(0xFFFFD58A).copy(alpha = 0.9f * night)
+    val treeCol = lerp(Color(0xFF0D1D1E), Color(0xFF2A443E), day)
+    val litCol = (if (festive) Color(0xFFFFDE8A) else Color(0xFFFFD58A)).copy(alpha = 0.92f * night)
     geo.buildings.forEach { b ->
         drawRect(cityCol, Offset(b.x, h - b.height), Size(b.width, b.height))
+        if (b.pitchedRoof) {
+            val roof = Path().apply {
+                moveTo(b.x - 2f * density, h - b.height)
+                lineTo(b.x + b.width / 2f, h - b.height - b.width * 0.34f)
+                lineTo(b.x + b.width + 2f * density, h - b.height)
+                close()
+            }
+            drawPath(roof, cityCol)
+        }
         if (night > 0.3f) b.lit.forEach { drawRect(litCol, it, geo.litSize) }
+    }
+    geo.trees.forEach { tr ->
+        if (tr.isPine) {
+            val pine = Path().apply {
+                moveTo(tr.x, tr.baseY - tr.h)
+                lineTo(tr.x - tr.r * 0.65f, tr.baseY)
+                lineTo(tr.x + tr.r * 0.65f, tr.baseY)
+                close()
+            }
+            drawPath(pine, treeCol)
+        } else {
+            drawCircle(treeCol, radius = tr.r, center = Offset(tr.x, tr.baseY - tr.r * 0.7f))
+        }
+    }
+    if (night > 0.25f) {
+        geo.lamps.forEach { lp ->
+            drawCircle(
+                Brush.radialGradient(listOf(Color(0xFFFFD782).copy(alpha = 0.6f * night), Color.Transparent), center = lp, radius = 9f * density),
+                radius = 9f * density,
+                center = lp,
+            )
+            drawCircle(Color(0xFFFFEAB3).copy(alpha = 0.9f * night), radius = 1.8f * density, center = lp)
+        }
     }
     drawRect(
         Brush.verticalGradient(listOf(smog.copy(alpha = 0f), smog.copy(alpha = 0.5f * s)), startY = h * 0.72f, endY = h),
@@ -327,15 +524,23 @@ private fun DrawScope.drawGlass(open: Float, time: Float) {
     }
 }
 
-/** Рама квартиры: две створки, у правой сверху форточка. */
-private fun DrawScope.drawFramed(open: Float, time: Float, frameColor: Color, handle: Color) {
+/** Рама квартиры: две створки, у правой сверху форточка; пропорции зависят от стиля места. */
+private fun DrawScope.drawFramed(open: Float, time: Float, frameColor: Color, handle: Color, style: Int) {
     val w = size.width
     val h = size.height
     val small = min(w, h) < 200f * density
     val bw = (if (small) 6f else 9f) * density
     val mul = (if (small) 4f else 6f) * density
-    val cx = w * 0.5f
-    val ty = h * 0.3f
+    val cx = when (style) {
+        0 -> w * 0.44f
+        2 -> w * 0.56f
+        4 -> w * 0.38f
+        else -> w * 0.5f
+    }
+    val ty = when (style) {
+        3 -> h * 0.34f
+        else -> h * 0.30f
+    }
     val glare = Brush.linearGradient(
         listOf(Color.White.copy(alpha = 0.09f), Color.Transparent, Color.White.copy(alpha = 0.05f)),
     )
@@ -377,6 +582,91 @@ private fun DrawScope.drawAirflow(x0: Float, pw: Float, yStart: Float, open: Flo
             quadraticTo(x + 14f * density + wob, y + len / 2, x - 4f * density, y + len)
         }
         drawPath(p, Color.White.copy(alpha = 0.6f * open), style = stroke)
+    }
+    // Soft drifting breeze particles gliding inward when the sash is open
+    for (k in 0 until 8) {
+        val progress = ((time * (0.38f + (k % 3) * 0.09f) + k * 0.17f) % 1f)
+        val px = x0 + pw * (0.18f + (k * 0.11f) % 0.72f) + sin(progress * 6.28f + k) * 8f * density
+        val py = yStart + progress * 92f * density * scale
+        val fade = sin(progress * PI).toFloat().coerceIn(0f, 1f)
+        val radius = (1.3f + (k % 2) * 0.7f) * density
+        drawCircle(
+            color = Color.White.copy(alpha = 0.52f * open * fade),
+            radius = radius,
+            center = Offset(px, py),
+        )
+    }
+}
+
+/** Осадки за окном по прогнозу погоды Open-Meteo. */
+enum class ScenePrecipitation { None, Snow, Rain }
+
+/** Мягкий снегопад: в новогодней теме и когда по прогнозу идёт снег. */
+private fun DrawScope.drawSnowfall(time: Float, seed: Int, flakes: Int = 28) {
+    val w = size.width
+    val h = size.height
+    val r = SceneRandom(seed + 2026)
+    repeat(flakes) { i ->
+        val startX = r.next() * w
+        val startY = r.next() * h
+        val speedY = (14f + r.next() * 18f) * density
+        val radius = (1.1f + r.next() * 1.6f) * density
+        val drift = sin(time * (0.9f + (i % 4) * 0.25f) + i) * 10f * density
+        val x = ((startX + drift) % w + w) % w
+        val y = (startY + time * speedY) % h
+        drawCircle(
+            color = Color.White.copy(alpha = 0.65f),
+            radius = radius,
+            center = Offset(x, y),
+        )
+    }
+}
+
+/** Косые штрихи дождя. */
+private fun DrawScope.drawRain(time: Float, seed: Int) {
+    val w = size.width
+    val h = size.height
+    val r = SceneRandom(seed + 77)
+    val len = 14f * density
+    repeat(46) {
+        val startX = r.next() * w
+        val startY = r.next() * h
+        val speed = (220f + r.next() * 120f) * density
+        val y = (startY + time * speed) % h
+        val x = ((startX - y * 0.18f) % w + w) % w
+        drawLine(
+            color = Color(0xFFDCE6F5).copy(alpha = 0.45f),
+            start = Offset(x, y),
+            end = Offset(x - len * 0.18f, y + len),
+            strokeWidth = 1.2f * density,
+        )
+    }
+}
+
+/** Тёплая гирлянда вдоль верхнего края окна в новогодней теме. */
+private fun DrawScope.drawFestiveGarland(time: Float, framed: Boolean) {
+    val w = size.width
+    val topY = if (framed) 9f * density else 18f * density
+    val sag = if (framed) 12f * density else 18f * density
+    val wire = Path().apply {
+        moveTo(0f, topY)
+        quadraticTo(w * 0.5f, topY + sag * 2f, w, topY)
+    }
+    drawPath(wire, Color.White.copy(alpha = 0.32f), style = Stroke(width = 1.2f * density))
+    val bulbs = if (framed) 7 else 11
+    val palette = listOf(Color(0xFFFFD875), Color(0xFFFFA95E), Color(0xFFFFF4D2), Color(0xFF9BE0E8))
+    for (i in 1..bulbs) {
+        val t = i.toFloat() / (bulbs + 1)
+        val bx = w * t
+        val by = topY + 4f * sag * t * (1f - t)
+        val twinkle = 0.55f + 0.45f * (0.5f + 0.5f * cos(time * 2.2f + i * 1.3f))
+        val col = palette[i % palette.size]
+        drawCircle(
+            Brush.radialGradient(listOf(col.copy(alpha = 0.55f * twinkle), Color.Transparent), center = Offset(bx, by), radius = 10f * density),
+            radius = 10f * density,
+            center = Offset(bx, by),
+        )
+        drawCircle(col.copy(alpha = 0.95f * twinkle), radius = 2.6f * density, center = Offset(bx, by))
     }
 }
 

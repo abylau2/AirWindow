@@ -104,7 +104,6 @@
 
     <!-- Settings -->
     <string name="settings_title">Настройки</string>
-    <string name="settings_section_air">Критерии чистого воздуха</string>
     <string name="settings_section_appearance">Оформление</string>
     <string name="settings_section_quiet">Тихие часы (для уведомлений)</string>
     <string name="settings_section_account">Аккаунт</string>
@@ -139,7 +138,7 @@
     <string name="ribbon_action_prev_window">Предыдущее окно</string>
     <string name="ribbon_action_limit_up">Порог +1</string>
     <string name="ribbon_action_limit_down">Порог −1</string>
-    <string name="ribbon_hint">Тяните по столбикам — время, синюю ручку — порог</string>
+    <string name="ribbon_hint">Коснитесь часа или потяните ручку порога</string>
     <string name="compare_strip_title">Чистые часы по местам</string>
     <string name="compare_strip_legend_open">чище %1$d</string>
     <string name="compare_strip_legend_dirty">грязнее</string>
@@ -155,10 +154,33 @@
     <string name="air_word_dirty">Грязно</string>
     <string name="air_word_very_dirty">Очень грязно</string>
     <string name="scene_cd">Вид на горы, %1$s, %2$s, %3$s</string>
-    <plurals name="hours_count">
-        <item quantity="one">%d час</item>
-        <item quantity="few">%d часа</item>
-        <item quantity="many">%d часов</item>
-        <item quantity="other">%d часа</item>
-    </plurals>
+    <string name="preset_who_15">ВОЗ · 15</string>
+    <string name="preset_comfort_25">Дом · 25</string>
+    <string name="preset_mild_35">Смог · 35</string>
+    <string name="preset_aqi_50">Норма · 50</string>
+    <string name="preset_aqi_75">Умеренно · 75</string>
+    <string name="preset_aqi_100">Мягкий · 100</string>
+    <string name="airing_start_btn">Проветрить %1$d мин</string>
+    <string name="airing_running">Проветривание · %1$s</string>
+    <string name="airing_cancel_cd">Остановить таймер проветривания</string>
+    <string name="airing_done_title">Пора закрыть окно</string>
+    <string name="airing_done_body">%1$s · время проветривания вышло</string>
+    <string name="airing_done_snack">Время вышло — пора закрыть окно</string>
+    <string name="settings_theme_new_year">Новогодняя</string>
+    <string name="settings_profile_title">Насколько строгим быть к воздуху</string>
+    <string name="settings_profile_who_title">Строгий (ВОЗ)</string>
+    <string name="settings_profile_who_desc">До 15 µg/m³ · детям, при аллергии и астме</string>
+    <string name="settings_profile_comfort_title">Обычный</string>
+    <string name="settings_profile_comfort_desc">До 25 µg/m³ · комфортно для дома</string>
+    <string name="settings_profile_mild_title">Терпимый</string>
+    <string name="settings_profile_mild_desc">До 35 µg/m³ · отсекать только сильный смог</string>
+    <string name="settings_advanced_toggle">Тонкая настройка (PM2.5 / US AQI)</string>
+    <string name="settings_advanced_hint">Если ориентируетесь по конкретному числу</string>
+    <string name="ribbon_callout_open">%1$s · %2$s %3$s · можно открыть</string>
+    <string name="ribbon_callout_closed">%1$s · %2$s %3$s · лучше закрыть</string>
+    <string name="today_stat_clean">Чисто сегодня</string>
+    <string name="today_stat_clean_sub">из 24 ч</string>
+    <string name="today_stat_best">Лучший час</string>
+    <string name="today_stat_longest">Макс. окно</string>
+    <string name="today_stat_none">нет</string>
 </resources>

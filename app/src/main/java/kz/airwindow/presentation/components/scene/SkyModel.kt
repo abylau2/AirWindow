@@ -85,5 +85,21 @@ internal class SceneRandom(seed: Int) {
     }
 }
 
-/** Устойчивый seed из id места. */
-fun sceneSeedOf(id: String): Int = id.fold(7) { acc, c -> acc * 31 + c.code } and 0x7FFFFFFF
+/** Устойчивый seed из id, названия и района (гарантирует разные архитектурные виды для разных районов). */
+fun sceneSeedOf(id: String, name: String? = null, district: String? = null): Int {
+    val base = (id.fold(7) { acc, c -> acc * 31 + c.code } and 0x7FFFFFF0)
+    fun matchStyle(text: String?): Int? {
+        val lower = text?.trim()?.lowercase().orEmpty()
+        if (lower.isEmpty()) return null
+        return when {
+            "медеу" in lower || "горы" in lower || "шымбулак" in lower -> 0
+            "центр" in lower || "center" in lower || "кок-тобе" in lower || "кбту" in lower || "kbtu" in lower -> 1
+            "бостандык" in lower || "дом" in lower || "dom" in lower || "home" in lower -> 2
+            "алмал" in lower || "офис" in lower || "школ" in lower || "office" in lower -> 3
+            "аэропорт" in lower || "airport" in lower -> 4
+            else -> null
+        }
+    }
+    val forcedStyle = matchStyle(name) ?: matchStyle(district) ?: matchStyle(id)
+    return if (forcedStyle != null) (base / 5) * 5 + forcedStyle else (base and 0x7FFFFFFF)
+}

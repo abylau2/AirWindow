@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -171,7 +170,7 @@ private fun WindowHeader(item: TimelineItem.WindowHead) {
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = pluralStringResource(R.plurals.hours_count, item.hours, item.hours),
+            text = kz.airwindow.presentation.components.AirFormat.pluralHours(item.hours),
             style = MaterialTheme.typography.bodySmall,
             color = scheme.onSurfaceVariant,
         )

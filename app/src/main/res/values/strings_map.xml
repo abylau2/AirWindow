@@ -5,4 +5,6 @@
     <string name="map_pick">Выбрать эту точку</string>
     <string name="map_attribution">© OpenStreetMap contributors</string>
     <string name="map_coords">%1$s, %2$s</string>
+    <string name="map_pin_clean">Чисто</string>
+    <string name="map_pin_smog">Смог</string>
 </resources>

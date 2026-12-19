@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kz.airwindow.R
@@ -14,17 +15,24 @@ import kz.airwindow.domain.model.Place
 import kz.airwindow.domain.model.PlaceValidationResult.CoordError
 import kz.airwindow.domain.model.PlaceValidationResult.NameError
 import kz.airwindow.domain.repository.LocationProvider
+import kz.airwindow.domain.usecase.air.ObserveForecastUseCase
 import kz.airwindow.domain.usecase.place.AddPlaceUseCase
 import kz.airwindow.domain.usecase.place.GetPlaceUseCase
+import kz.airwindow.domain.usecase.place.ObservePlacesUseCase
 import kz.airwindow.domain.usecase.place.ResolveMapLinkUseCase
 import kz.airwindow.domain.usecase.place.UpdatePlaceUseCase
 import kz.airwindow.domain.usecase.place.ValidatePlaceUseCase
+import kz.airwindow.domain.usecase.settings.ObserveSettingsUseCase
 import kz.airwindow.domain.usecase.settings.SetSelectedPlaceUseCase
+import kz.airwindow.presentation.components.AirFormat
 import kz.airwindow.presentation.components.UiText
+import kz.airwindow.presentation.components.scene.MapPlacePin
 import kz.airwindow.presentation.components.toUiText
 import kz.airwindow.presentation.navigation.Route
 import java.time.Clock
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -33,6 +41,9 @@ import javax.inject.Inject
 class PlaceEditViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getPlace: GetPlaceUseCase,
+    private val observePlaces: ObservePlacesUseCase,
+    private val observeForecast: ObserveForecastUseCase,
+    private val observeSettings: ObserveSettingsUseCase,
     private val addPlace: AddPlaceUseCase,
     private val updatePlace: UpdatePlaceUseCase,
     private val validatePlace: ValidatePlaceUseCase,
@@ -56,6 +67,7 @@ class PlaceEditViewModel @Inject constructor(
     val state: StateFlow<PlaceEditUiState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch { loadSavedPins() }
         if (editingId != null) {
             viewModelScope.launch {
                 val place = getPlace(editingId)
@@ -130,7 +142,9 @@ class PlaceEditViewModel @Inject constructor(
             }
             PlaceEditEvent.Save -> save()
             is PlaceEditEvent.LinkChanged -> {
-                val pasted = "://" in event.value && "://" !in _state.value.linkText
+                // Вставка — это скачок длины сразу на много символов; при наборе по букве не дёргаем сеть.
+                val pasted = "://" in event.value &&
+                    event.value.length - _state.value.linkText.length > PASTE_MIN_CHARS
                 _state.update { it.copy(linkText = event.value, linkError = null) }
                 // Вставили ссылку целиком — сразу ищем в ней координаты, без лишнего нажатия.
                 if (pasted) applyLink()
@@ -279,6 +293,27 @@ class PlaceEditViewModel @Inject constructor(
     private fun formatPrecise(value: Double): String =
         String.format(Locale.US, "%.5f", value)
 
+    private suspend fun loadSavedPins() {
+        runCatching {
+            val settings = observeSettings().first()
+            val places = observePlaces().first()
+            val nowHour = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS)
+            val pins = places.map { p ->
+                val hours = observeForecast(p.id).first()
+                val cur = hours.firstOrNull { it.time == nowHour }
+                val value = cur?.valueFor(settings.metric)
+                val clean = value?.let { it <= settings.activeLimit }
+                val subtitle = value?.let { AirFormat.metricValueInt(it) }
+                MapPlacePin(name = p.name, lat = p.lat, lon = p.lon, isClean = clean, subtitle = subtitle)
+            }
+            _state.update { it.copy(savedPins = pins) }
+        }
+    }
+
     private fun formatCoord(value: Double): String =
         String.format(Locale.US, "%.3f", value)
+
+    private companion object {
+        const val PASTE_MIN_CHARS = 8
+    }
 }

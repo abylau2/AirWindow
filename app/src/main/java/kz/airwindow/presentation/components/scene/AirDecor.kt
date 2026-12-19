@@ -35,6 +35,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
@@ -172,47 +173,59 @@ fun FloatingNavBar(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Row(
+    Box(
         modifier = modifier
-            .navigationBarsPadding()
-            .padding(horizontal = Sizes.floatingBarInset, vertical = Sizes.floatingBarInset)
             .fillMaxWidth()
-            .height(Sizes.floatingBarHeight)
-            .shadow(18.dp, AirShape.pill, ambientColor = Color(0x590A1932), spotColor = Color(0x590A1932))
-            .background(scheme.surfaceContainerLow.copy(alpha = 0.94f), AirShape.pill)
-            .border(1.dp, scheme.onSurface.copy(alpha = 0.07f), AirShape.pill)
-            .padding(horizontal = 6.dp),
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically,
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.45f to scheme.surface.copy(alpha = 0.82f),
+                    1f to scheme.surface,
+                ),
+            ),
     ) {
-        items.forEach { item ->
-            val selected = currentRoute == item.route
-            val pillW by animateDpAsState(if (selected) 60.dp else 48.dp, spring(dampingRatio = 0.55f), label = "navPill")
-            val pillColor by animateColorAsState(if (selected) scheme.primary else Color.Transparent, label = "navPillColor")
-            val iconColor by animateColorAsState(if (selected) scheme.onPrimary else scheme.onSurfaceVariant, label = "navIcon")
-            val interaction = remember { MutableInteractionSource() }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = Sizes.touchTarget)
-                    .pressScale(interaction)
-                    .clickable(interactionSource = interaction, indication = null, role = Role.Tab) { onNavigate(item.route) }
-                    .semantics { this.selected = selected },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Box(
-                    Modifier.width(pillW).height(30.dp).background(pillColor, AirShape.pill),
-                    contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = Sizes.floatingBarInset, vertical = Sizes.floatingBarInset)
+                .fillMaxWidth()
+                .height(Sizes.floatingBarHeight)
+                .shadow(18.dp, AirShape.pill, ambientColor = Color(0x590A1932), spotColor = Color(0x590A1932))
+                .background(scheme.surfaceContainerLow.copy(alpha = 0.98f), AirShape.pill)
+                .border(1.dp, scheme.onSurface.copy(alpha = 0.08f), AirShape.pill)
+                .padding(horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEach { item ->
+                val selected = currentRoute == item.route
+                val pillW by animateDpAsState(if (selected) 60.dp else 48.dp, spring(dampingRatio = 0.55f), label = "navPill")
+                val pillColor by animateColorAsState(if (selected) scheme.primary else Color.Transparent, label = "navPillColor")
+                val iconColor by animateColorAsState(if (selected) scheme.onPrimary else scheme.onSurfaceVariant, label = "navIcon")
+                val interaction = remember { MutableInteractionSource() }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = Sizes.touchTarget)
+                        .pressScale(interaction)
+                        .clickable(interactionSource = interaction, indication = null, role = Role.Tab) { onNavigate(item.route) }
+                        .semantics { this.selected = selected },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(item.icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(22.dp))
+                    Box(
+                        Modifier.width(pillW).height(30.dp).background(pillColor, AirShape.pill),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(item.icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = androidx.compose.ui.res.stringResource(item.label),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
+                        color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
+                    )
                 }
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = androidx.compose.ui.res.stringResource(item.label),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
-                    color = if (selected) scheme.onSurface else scheme.onSurfaceVariant,
-                )
             }
         }
     }

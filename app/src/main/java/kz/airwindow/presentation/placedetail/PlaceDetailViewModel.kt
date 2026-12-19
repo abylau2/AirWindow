@@ -21,7 +21,9 @@ import kz.airwindow.R
 import kz.airwindow.di.DefaultDispatcher
 import kz.airwindow.domain.model.Place
 import kz.airwindow.domain.model.UserSettings
+import kz.airwindow.domain.usecase.air.ComputeDayOutlooksUseCase
 import kz.airwindow.domain.usecase.air.ComputeWindowsUseCase
+import kz.airwindow.domain.usecase.air.EvaluateAirGuidanceUseCase
 import kz.airwindow.domain.usecase.air.ObserveForecastUseCase
 import kz.airwindow.domain.usecase.air.RefreshForecastUseCase
 import kz.airwindow.domain.usecase.place.DeletePlaceUseCase
@@ -34,7 +36,6 @@ import kz.airwindow.presentation.components.toUiText
 import kz.airwindow.presentation.navigation.Route
 import java.time.Clock
 import java.time.LocalDateTime
-import java.time.ZoneId
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -46,6 +47,8 @@ class PlaceDetailViewModel @Inject constructor(
     private val observeForecast: ObserveForecastUseCase,
     private val refreshForecast: RefreshForecastUseCase,
     private val computeWindows: ComputeWindowsUseCase,
+    private val evaluateGuidance: EvaluateAirGuidanceUseCase,
+    private val computeDayOutlooks: ComputeDayOutlooksUseCase,
     private val updatePlace: UpdatePlaceUseCase,
     private val deletePlace: DeletePlaceUseCase,
     private val setSelectedPlace: SetSelectedPlaceUseCase,
@@ -54,7 +57,6 @@ class PlaceDetailViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val placeId: String = savedStateHandle.get<String>(Route.PlaceDetail.ARG_PLACE_ID).orEmpty()
-    private val almatyZone = ZoneId.of("Asia/Almaty")
     private val retryTrigger = MutableStateFlow(0)
     private val local = MutableStateFlow(LocalUi())
 
@@ -96,13 +98,23 @@ class PlaceDetailViewModel @Inject constructor(
                 place == null -> PlaceDetailContent.Deleted
                 l.error != null && hours.isEmpty() -> PlaceDetailContent.Error(l.error)
                 else -> {
-                    val now = LocalDateTime.now(clock.withZone(almatyZone))
+                    val now = LocalDateTime.now(clock)
                     val result = computeWindows(hours, settings.metric, settings.activeLimit, now)
+                    val guidance = evaluateGuidance(
+                        currentHour = result.slice.firstOrNull(),
+                        windowsResult = result,
+                        metric = settings.metric,
+                        limit = settings.activeLimit,
+                    )
+                    val outlooks = computeDayOutlooks(hours, settings.metric, settings.activeLimit, now)
                     PlaceDetailContent.Data(
                         place = place,
                         metric = settings.metric,
                         limit = settings.activeLimit,
                         windowsResult = result,
+                        guidance = guidance,
+                        dayOutlooks = outlooks,
+                        today = now.toLocalDate(),
                         isRefreshing = l.isRefreshing,
                     )
                 }

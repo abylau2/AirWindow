@@ -9,7 +9,47 @@
     <string name="today_answer_all_day">Весь день</string>
     <string name="today_answer_range">%1$s–%2$s</string>
     <string name="today_answer_sub">%1$d ч · до %2$s %3$s</string>
-    <string name="today_summary_clean">Чистого воздуха %1$s из 24</string>
     <string name="today_loading_sky">Смотрю на небо…</string>
     <string name="today_footer_updated">Обновлено %1$s · данные Open-Meteo</string>
+
+    <string name="scale_clean">Чисто</string>
+    <string name="scale_moderate">Умеренно</string>
+    <string name="scale_smog">Смог</string>
+    <string name="scale_hazardous">Опасно</string>
+    <string name="scale_unknown">Нет данных</string>
+    <string name="scale_tick_who">ВОЗ</string>
+    <string name="scale_who_ok">Норма ВОЗ</string>
+    <string name="scale_who_ratio">%1$s× от нормы ВОЗ</string>
+
+    <string name="guidance_title">Что можно сейчас</string>
+    <string name="guidance_vent_title">Окна</string>
+    <string name="guidance_walk_title">Прогулка</string>
+    <string name="guidance_sport_title">Спорт</string>
+    <string name="guidance_mask_title">Маска</string>
+
+    <string name="guidance_vent_good">Открыть</string>
+    <string name="guidance_vent_at">С %1$s</string>
+    <string name="guidance_vent_avoid">Закрыть</string>
+    <string name="guidance_walk_good">Можно</string>
+    <string name="guidance_walk_caution">Короткую</string>
+    <string name="guidance_walk_at">В %1$s</string>
+    <string name="guidance_walk_avoid">Дома</string>
+    <string name="guidance_sport_good">На улице</string>
+    <string name="guidance_sport_at">В %1$s</string>
+    <string name="guidance_sport_avoid">Дома</string>
+    <string name="guidance_mask_good">Не нужна</string>
+    <string name="guidance_mask_caution">По желанию</string>
+    <string name="guidance_mask_avoid">Наденьте</string>
+    <string name="today_outlook_title">Ближайшие дни</string>
+    <string name="today_outlook_today">Сегодня</string>
+    <string name="today_outlook_tomorrow">Завтра</string>
+    <string name="today_outlook_no_window">Окон нет</string>
+    <string name="today_outlook_clean_hours">%1$d ч чисто</string>
+    <string name="today_outlook_max">минимум %1$s %2$s</string>
+    <string name="today_airing_wide">Открыть настежь на %1$d мин</string>
+    <string name="today_airing_tilt">Приоткрыть на %1$d мин</string>
+    <string name="today_weather_temp">%1$d °C</string>
+    <string name="today_weather_wind">ветер %1$d м/с</string>
+    <string name="today_weather_snow">снег</string>
+    <string name="today_weather_rain">дождь</string>
 </resources>

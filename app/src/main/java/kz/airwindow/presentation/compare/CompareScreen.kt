@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -32,8 +35,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -52,6 +55,7 @@ import kz.airwindow.presentation.components.LoadingState
 import kz.airwindow.presentation.components.scene.CompareStrip
 import kz.airwindow.presentation.components.scene.SceneFrame
 import kz.airwindow.presentation.components.scene.WindowScene
+import kz.airwindow.presentation.components.scene.pm25FromAqi
 import kz.airwindow.presentation.components.scene.sceneSeedOf
 import kz.airwindow.presentation.theme.AirShape
 import kz.airwindow.presentation.theme.Sizes
@@ -139,13 +143,26 @@ private fun CompareData(
                 .padding(start = Spacing.m, end = Spacing.m, top = Spacing.s, bottom = Sizes.floatingBarClearance),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 PlacePicker(
                     selected = cmp.placeA,
                     places = content.places,
                     onSelect = { onEvent(CompareEvent.SelectPlaceA(it)) },
                     modifier = Modifier.weight(1f),
                 )
+                IconButton(
+                    onClick = { onEvent(CompareEvent.SwapPlaces) },
+                    modifier = Modifier.size(Sizes.touchTarget),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.CompareArrows,
+                        contentDescription = stringResource(R.string.compare_swap_cd),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 PlacePicker(
                     selected = cmp.placeB,
                     places = content.places,
@@ -163,6 +180,36 @@ private fun CompareData(
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+
+            // Selected hour comparison pill
+            val hourPointA = a.slice.getOrNull(index)
+            val hourPointB = b.slice.getOrNull(index)
+            val hourText = hourPointA?.let { AirFormat.time(it.time) }
+                ?: hourPointB?.let { AirFormat.time(it.time) }
+                ?: stringResource(R.string.today_dash)
+            val valAText = hourPointA?.valueFor(content.metric)?.let { AirFormat.metricValueInt(it) }
+                ?: stringResource(R.string.today_dash)
+            val valBText = hourPointB?.valueFor(content.metric)?.let { AirFormat.metricValueInt(it) }
+                ?: stringResource(R.string.today_dash)
+            Surface(
+                shape = AirShape.pill,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.compare_hour_pill,
+                        hourText,
+                        cmp.placeA.name,
+                        valAText,
+                        cmp.placeB.name,
+                        valBText,
+                        AirFormat.unitLabel(content.metric),
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s),
+                )
+            }
 
             val scenes: @Composable (Modifier) -> Unit = { m ->
                 Row(modifier = m, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -221,7 +268,7 @@ private fun verdictText(betterName: String?, hoursDiff: Int, equalHours: Int): A
     if (betterName == null) {
         return AnnotatedString(stringResource(R.string.compare_delta_equal, equalHours))
     }
-    val amount = pluralStringResource(R.plurals.compare_hours_amount, hoursDiff, hoursDiff)
+    val amount = AirFormat.pluralHours(hoursDiff)
     val full = stringResource(R.string.compare_verdict_more, betterName, amount)
     val start = full.lastIndexOf(amount)
     val primary = MaterialTheme.colorScheme.primary
@@ -247,7 +294,7 @@ private fun CompareScene(
 ) {
     val point = result.slice.getOrNull(pointIndex)
     val value = point?.valueFor(metric)
-    val cleanHours = pluralStringResource(R.plurals.compare_clean_hours, result.openHours, result.openHours)
+    val cleanHours = AirFormat.pluralCleanHours(result.openHours)
     val caption = if (value != null) {
         stringResource(R.string.compare_caption, place.name, AirFormat.metricValueInt(value), cleanHours)
     } else {
@@ -256,9 +303,9 @@ private fun CompareScene(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         WindowScene(
             hour = point?.time?.hour?.toFloat() ?: 12f,
-            pm25 = point?.pm25,
+            pm25 = point?.pm25 ?: pm25FromAqi(point?.usAqi),
             isOpen = value != null && value <= limit,
-            seed = sceneSeedOf(place.id),
+            seed = sceneSeedOf(place.id, place.name, place.district),
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(0.8f)

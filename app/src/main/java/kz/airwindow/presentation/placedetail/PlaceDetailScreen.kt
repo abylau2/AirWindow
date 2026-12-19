@@ -91,7 +91,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kz.airwindow.R
 import kz.airwindow.domain.model.HourPoint
 import kz.airwindow.domain.model.Metric
+import kz.airwindow.presentation.components.ActivityGuidanceGrid
 import kz.airwindow.presentation.components.AirFormat
+import kz.airwindow.presentation.components.AirSpectrumBar
+import kz.airwindow.presentation.components.DayOutlookCard
 import kz.airwindow.presentation.components.ConfirmDialog
 import kz.airwindow.presentation.components.EmptyState
 import kz.airwindow.presentation.components.ErrorState
@@ -434,7 +437,7 @@ fun PlaceDetailScreen(
                     hour = first?.hourFloat() ?: 12f,
                     pm25 = first?.pm25Value(),
                     isOpen = false,
-                    seed = sceneSeedOf(data.place.id),
+                    seed = sceneSeedOf(data.place.id, data.place.name, data.place.district),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(120.dp)
@@ -489,7 +492,7 @@ private fun HeroScene(
         hour = hour?.hourFloat() ?: 12f,
         pm25 = hour?.pm25Value(),
         isOpen = isOpen,
-        seed = sceneSeedOf(data.place.id),
+        seed = sceneSeedOf(data.place.id, data.place.name, data.place.district),
         modifier = modifier,
         frame = SceneFrame.Glass,
         contentDescription = cd,
@@ -577,6 +580,7 @@ private fun LazyListScope.detailItems(
                     .background(tint, AirShape.sheet)
                     .padding(horizontal = Spacing.m)
                     .padding(top = Spacing.sm, bottom = Spacing.m),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 Box(
                     Modifier
@@ -585,9 +589,22 @@ private fun LazyListScope.detailItems(
                         .height(4.dp)
                         .background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(2.dp)),
                 )
-                Spacer(Modifier.height(Spacing.m))
                 StatBlock(data = data, hour = selectedHour, modifier = Modifier.fillMaxWidth())
+                AirSpectrumBar(scale = data.guidance.scale)
             }
+        }
+    }
+    if (data.dayOutlooks.isNotEmpty()) {
+        item(key = "outlook") {
+            DayOutlookCard(
+                outlooks = data.dayOutlooks,
+                metric = data.metric,
+                limit = data.limit,
+                today = data.today,
+                modifier = Modifier
+                    .padding(horizontal = Spacing.m)
+                    .padding(top = if (showSheet) 0.dp else Spacing.xs),
+            )
         }
     }
     item(key = "ribbon") {
@@ -599,7 +616,7 @@ private fun LazyListScope.detailItems(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.m)
-                .padding(top = if (showSheet) Spacing.xs else 0.dp),
+                .padding(top = Spacing.s),
         ) {
             DayRibbon(
                 values = ribbon.map { it.valueFor(data.metric) },
@@ -611,6 +628,16 @@ private fun LazyListScope.detailItems(
                 modifier = Modifier.padding(Spacing.sm),
                 onLimitChange = null,
                 whoLimit = if (data.metric == Metric.PM25) WHO_PM25_LIMIT else null,
+            )
+        }
+    }
+    if (data.guidance.activities.isNotEmpty()) {
+        item(key = "guidance") {
+            ActivityGuidanceGrid(
+                activities = data.guidance.activities,
+                modifier = Modifier
+                    .padding(horizontal = Spacing.m)
+                    .padding(top = Spacing.s),
             )
         }
     }

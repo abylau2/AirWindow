@@ -25,4 +25,5 @@ sealed interface CompareEvent {
     data object Retry : CompareEvent
     data class SelectPlaceA(val placeId: String) : CompareEvent
     data class SelectPlaceB(val placeId: String) : CompareEvent
+    data object SwapPlaces : CompareEvent
 }

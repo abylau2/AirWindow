@@ -2,6 +2,7 @@ package kz.airwindow.presentation.placeedit
 
 import kz.airwindow.domain.model.DistrictPreset
 import kz.airwindow.presentation.components.UiText
+import kz.airwindow.presentation.components.scene.MapPlacePin
 
 data class PlaceFormData(
     val name: String = "",
@@ -32,6 +33,7 @@ data class PlaceEditUiState(
     val isResolvingLink: Boolean = false,
     val linkError: UiText? = null,
     val showMap: Boolean = false,
+    val savedPins: List<MapPlacePin> = emptyList(),
 ) {
     val canSave: Boolean
         get() = form.name.isNotBlank() &&

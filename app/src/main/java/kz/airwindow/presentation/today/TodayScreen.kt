@@ -1,5 +1,15 @@
 package kz.airwindow.presentation.today
 
+import kotlin.math.roundToInt
+import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.AcUnit
+import kz.airwindow.presentation.components.scene.ScenePrecipitation
+import kz.airwindow.domain.model.AiringMode
+import kz.airwindow.domain.model.AiringAdvice
+import androidx.compose.ui.draw.clip
+import java.util.Locale
+import java.time.format.DateTimeFormatter
+import kz.airwindow.domain.model.DayOutlook
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -27,6 +37,7 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,10 +46,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.AddLocationAlt
 import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Window
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -55,6 +70,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +83,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -76,7 +91,9 @@ import kz.airwindow.R
 import kz.airwindow.domain.model.HourPoint
 import kz.airwindow.domain.model.Metric
 import kz.airwindow.domain.model.Place
+import kz.airwindow.presentation.components.ActivityGuidanceGrid
 import kz.airwindow.presentation.components.AirFormat
+import kz.airwindow.presentation.components.AirSpectrumBar
 import kz.airwindow.presentation.components.EmptyState
 import kz.airwindow.presentation.components.ErrorState
 import kz.airwindow.presentation.components.StatusBanner
@@ -114,6 +131,16 @@ fun TodayRoute(
     )
 }
 
+private fun precipitationAt(content: TodayContent.Data, hour: HourPoint?): ScenePrecipitation {
+    val at = hour?.time ?: content.now.truncatedTo(java.time.temporal.ChronoUnit.HOURS)
+    val w = content.weather.firstOrNull { it.time == at } ?: return ScenePrecipitation.None
+    return when {
+        (w.snowfallCm ?: 0.0) > 0.0 -> ScenePrecipitation.Snow
+        (w.precipitationMm ?: 0.0) > 0.1 -> ScenePrecipitation.Rain
+        else -> ScenePrecipitation.None
+    }
+}
+
 private fun hourOf(point: HourPoint): Float = point.time.hour + point.time.minute / 60f
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,6 +152,7 @@ fun TodayScreen(
     onOpenCompare: () -> Unit,
 ) {
     val snackbarHost = remember { SnackbarHostState() }
+    val listState = rememberLazyListState()
     var showPlacePicker by rememberSaveable { mutableStateOf(false) }
     var selectedHourIdx by rememberSaveable { mutableStateOf(0) }
 
@@ -146,7 +174,19 @@ fun TodayScreen(
     val surface = MaterialTheme.colorScheme.surface
     val tint by animateColorAsState(lerp(surface, ambient, 0.12f), tween(600), label = "screenTint")
     val onHero = state.content is TodayContent.Data || state.content is TodayContent.Loading
-    val barContent = if (onHero) Color.White else MaterialTheme.colorScheme.onSurface
+    val pastHero by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 520 }
+    }
+    val barBg by animateColorAsState(
+        if (pastHero && data != null) tint.copy(alpha = 0.96f) else Color.Transparent,
+        tween(220),
+        label = "barBg",
+    )
+    val barContent by animateColorAsState(
+        if (onHero && !pastHero) Color.White else MaterialTheme.colorScheme.onSurface,
+        tween(220),
+        label = "barContent",
+    )
 
     Box(
         Modifier
@@ -204,8 +244,8 @@ fun TodayScreen(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        scrolledContainerColor = Color.Transparent,
+                        containerColor = barBg,
+                        scrolledContainerColor = barBg,
                         titleContentColor = barContent,
                         actionIconContentColor = barContent,
                         navigationIconContentColor = barContent,
@@ -242,7 +282,9 @@ fun TodayScreen(
                 ) {
                     TodayData(
                         content = content,
+                        airingRemainingSec = state.airingRemainingSec,
                         selectedIdx = selectedHourIdx,
+                        listState = listState,
                         onSelect = { selectedHourIdx = it },
                         onEvent = onEvent,
                         onOpenCompare = onOpenCompare,
@@ -312,7 +354,9 @@ private fun TopScrim() {
 @Composable
 private fun TodayData(
     content: TodayContent.Data,
+    airingRemainingSec: Int?,
     selectedIdx: Int,
+    listState: LazyListState,
     onSelect: (Int) -> Unit,
     onEvent: (TodayEvent) -> Unit,
     onOpenCompare: () -> Unit,
@@ -351,11 +395,10 @@ private fun TodayData(
                         .padding(horizontal = Spacing.m),
                     verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 ) {
-                    SheetContent(content, selectedIdx, onSelect, onEvent, onOpenCompare)
+                    SheetContent(content, airingRemainingSec, selectedIdx, onSelect, onEvent, onOpenCompare)
                 }
             }
         } else {
-            val listState = rememberLazyListState()
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -400,7 +443,7 @@ private fun TodayData(
                                     RoundedCornerShape(percent = 50),
                                 ),
                         )
-                        SheetContent(content, selectedIdx, onSelect, onEvent, onOpenCompare)
+                        SheetContent(content, airingRemainingSec, selectedIdx, onSelect, onEvent, onOpenCompare)
                     }
                 }
             }
@@ -429,8 +472,9 @@ private fun Hero(
             hour = hour?.let { hourOf(it) } ?: content.now.hour.toFloat(),
             pm25 = pm25,
             isOpen = isOpen,
-            seed = sceneSeedOf(content.selectedPlace.id),
+            seed = sceneSeedOf(content.selectedPlace.id, content.selectedPlace.name, content.selectedPlace.district),
             frame = SceneFrame.Glass,
+            precipitation = precipitationAt(content, hour),
             modifier = Modifier.fillMaxSize(),
             contentDescription = sceneCd,
         )
@@ -486,23 +530,19 @@ private fun Hero(
 @Composable
 private fun SheetContent(
     content: TodayContent.Data,
+    airingRemainingSec: Int?,
     selectedIdx: Int,
     onSelect: (Int) -> Unit,
     onEvent: (TodayEvent) -> Unit,
     onOpenCompare: () -> Unit,
 ) {
     TodayStatusBanners(content)
-    AnswerBlock(content)
+    AnswerBlock(content, airingRemainingSec, onEvent)
+    AirSpectrumBar(content.guidance.scale)
+    ActivityGuidanceGrid(content.guidance.activities)
     RibbonCard(content, selectedIdx, onSelect, onEvent)
-    Text(
-        text = stringResource(
-            R.string.today_summary_clean,
-            pluralStringResource(R.plurals.hours_count, content.windowsResult.openHours, content.windowsResult.openHours),
-        ),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = Spacing.xs),
-    )
+    StatsGrid(content)
+    OutlookRow(content)
     CompareRow(onOpenCompare)
     content.fetchedAt?.let { ts ->
         Text(
@@ -517,7 +557,11 @@ private fun SheetContent(
 }
 
 @Composable
-private fun AnswerBlock(content: TodayContent.Data) {
+private fun AnswerBlock(
+    content: TodayContent.Data,
+    airingRemainingSec: Int?,
+    onEvent: (TodayEvent) -> Unit,
+) {
     val result = content.windowsResult
     val next = result.next
     val unit = AirFormat.unitLabel(content.metric)
@@ -592,6 +636,129 @@ private fun AnswerBlock(content: TodayContent.Data) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        content.airing?.takeIf { !result.allMissing && next != null }?.let { AiringAdviceRow(it) }
+        val isOpenNow = next != null && !result.allMissing && next.contains(content.now)
+        if (isOpenNow || airingRemainingSec != null) {
+            AiringTimerPill(
+                remainingSec = airingRemainingSec,
+                minutes = content.airing?.minutes ?: DEFAULT_AIRING_MIN,
+                onStart = { onEvent(TodayEvent.StartAiringTimer) },
+                onCancel = { onEvent(TodayEvent.CancelAiringTimer) },
+            )
+        }
+    }
+}
+
+/** Погода в час проветривания и сколько держать окно открытым. */
+@Composable
+private fun AiringAdviceRow(advice: AiringAdvice) {
+    val weatherParts = buildList {
+        advice.temperatureC?.let { add(stringResource(R.string.today_weather_temp, it.roundToInt())) }
+        advice.windMs?.let { add(stringResource(R.string.today_weather_wind, it.roundToInt())) }
+        if (advice.isSnowing) add(stringResource(R.string.today_weather_snow))
+        if (advice.isRaining) add(stringResource(R.string.today_weather_rain))
+    }
+    val how = stringResource(
+        if (advice.mode == AiringMode.WIDE) R.string.today_airing_wide else R.string.today_airing_tilt,
+        advice.minutes,
+    )
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = if (advice.isSnowing) Icons.Outlined.AcUnit else Icons.Outlined.Air,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(Spacing.sm))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = how,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                if (weatherParts.isNotEmpty()) {
+                    Text(
+                        text = weatherParts.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val DEFAULT_AIRING_MIN = 15
+
+@Composable
+private fun AiringTimerPill(
+    remainingSec: Int?,
+    minutes: Int,
+    onStart: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    if (remainingSec == null) {
+        FilledTonalButton(
+            onClick = onStart,
+            shape = AirShape.pill,
+            modifier = Modifier.heightIn(min = Sizes.touchTarget),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Timer,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(Spacing.s))
+            Text(
+                text = stringResource(R.string.airing_start_btn, minutes),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    } else {
+        val mm = remainingSec / 60
+        val ss = remainingSec % 60
+        val formatted = String.format(java.util.Locale.US, "%02d:%02d", mm, ss)
+        Surface(
+            shape = AirShape.pill,
+            color = MaterialTheme.colorScheme.primaryContainer,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = Spacing.m, end = Spacing.xs),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Timer,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(Spacing.s))
+                Text(
+                    text = stringResource(R.string.airing_running, formatted),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                IconButton(
+                    onClick = onCancel,
+                    modifier = Modifier.size(Sizes.touchTarget),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.airing_cancel_cd),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -618,6 +785,75 @@ private fun RibbonCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val presets = if (content.metric == Metric.PM25) {
+                listOf(
+                    15.0 to R.string.preset_who_15,
+                    25.0 to R.string.preset_comfort_25,
+                    35.0 to R.string.preset_mild_35,
+                )
+            } else {
+                listOf(
+                    50.0 to R.string.preset_aqi_50,
+                    75.0 to R.string.preset_aqi_75,
+                    100.0 to R.string.preset_aqi_100,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
+                presets.forEach { (value, labelRes) ->
+                    FilterChip(
+                        selected = kotlin.math.abs(content.limit - value) < 0.5,
+                        onClick = { onEvent(TodayEvent.LimitChanged(value)) },
+                        label = {
+                            Text(
+                                text = stringResource(labelRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
+                        },
+                        modifier = Modifier.heightIn(min = Sizes.touchTarget),
+                    )
+                }
+            }
+            val selPoint = slice.getOrNull(selectedIdx)
+            val selValue = selPoint?.valueFor(content.metric)
+            if (selPoint != null && selValue != null) {
+                val selOpen = selValue <= content.limit
+                Surface(
+                    shape = AirShape.pill,
+                    color = if (selOpen) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.tertiaryContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = Spacing.sm, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            Modifier
+                                .size(8.dp)
+                                .background(
+                                    if (selOpen) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.tertiary,
+                                    androidx.compose.foundation.shape.CircleShape,
+                                ),
+                        )
+                        Text(
+                            text = stringResource(
+                                if (selOpen) R.string.ribbon_callout_open else R.string.ribbon_callout_closed,
+                                AirFormat.time(selPoint.time),
+                                AirFormat.metricValueInt(selValue),
+                                AirFormat.unitLabel(content.metric),
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selOpen) MaterialTheme.colorScheme.onPrimaryContainer
+                            else MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
+                }
+            }
             DayRibbon(
                 values = slice.map { it.valueFor(content.metric) },
                 hourLabels = slice.map { AirFormat.time(it.time) },
@@ -631,6 +867,176 @@ private fun RibbonCard(
         }
     }
 }
+
+@Composable
+private fun StatsGrid(content: TodayContent.Data) {
+    val res = content.windowsResult
+    val unit = AirFormat.unitLabel(content.metric)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+    ) {
+        StatTile(
+            label = stringResource(R.string.today_stat_clean),
+            value = AirFormat.pluralHours(res.openHours),
+            sub = stringResource(R.string.today_stat_clean_sub),
+            highlight = res.openHours > 0,
+            modifier = Modifier.weight(1f),
+        )
+        StatTile(
+            label = stringResource(R.string.today_stat_best),
+            value = res.cleanestHour?.let { AirFormat.time(it.time) } ?: stringResource(R.string.today_dash),
+            sub = res.cleanestValue?.let { "${AirFormat.metricValueInt(it)} $unit" } ?: "",
+            highlight = false,
+            modifier = Modifier.weight(1f),
+        )
+        StatTile(
+            label = stringResource(R.string.today_stat_longest),
+            value = res.longest?.let { AirFormat.pluralHours(it.hours) } ?: stringResource(R.string.today_stat_none),
+            sub = res.longest?.let { "${AirFormat.hour(it.start)}–${AirFormat.hour(it.endExclusive)}" } ?: "",
+            highlight = false,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun StatTile(
+    label: String,
+    value: String,
+    sub: String,
+    highlight: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = if (highlight) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        else MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+            if (sub.isNotEmpty()) {
+                Text(
+                    text = sub,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OutlookRow(content: TodayContent.Data) {
+    if (content.outlook.size < 2) return
+    val today = content.now.toLocalDate()
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Text(
+            text = stringResource(R.string.today_outlook_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Spacing.xs),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            content.outlook.forEach { day ->
+                OutlookTile(
+                    day = day,
+                    label = when (day.date) {
+                        today -> stringResource(R.string.today_outlook_today)
+                        today.plusDays(1) -> stringResource(R.string.today_outlook_tomorrow)
+                        else -> day.date.format(OUTLOOK_DATE).replaceFirstChar { it.uppercase() }
+                    },
+                    unit = AirFormat.unitLabel(content.metric),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OutlookTile(
+    day: DayOutlook,
+    label: String,
+    unit: String,
+    modifier: Modifier = Modifier,
+) {
+    val window = day.bestWindow
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = if (window != null) scheme.primaryContainer.copy(alpha = 0.35f) else scheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+            Text(
+                text = window?.let { "${AirFormat.hour(it.start)}–${endHourLabel(it.start, it.endExclusive)}" }
+                    ?: stringResource(R.string.today_outlook_no_window),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (window != null) scheme.primary else scheme.onSurface,
+                maxLines = 1,
+            )
+            // Доля чистых часов дня: синяя часть — можно открыть, бежевая — лучше закрыть.
+            val fraction = if (day.totalHours > 0) day.openHours.toFloat() / day.totalHours else 0f
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(scheme.tertiary.copy(alpha = 0.35f)),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(fraction)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(scheme.primary),
+                )
+            }
+            Text(
+                text = if (day.openHours > 0) stringResource(R.string.today_outlook_clean_hours, day.openHours)
+                else stringResource(R.string.today_outlook_max, AirFormat.metricValueInt(day.minValue), unit),
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** Окно, которое заканчивается в полночь, подписываем «24», а не «00». */
+private fun endHourLabel(start: java.time.LocalDateTime, end: java.time.LocalDateTime): String =
+    if (end.hour == 0 && end.toLocalDate().isAfter(start.toLocalDate())) "24" else AirFormat.hour(end)
+
+private val OUTLOOK_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EE, d", Locale("ru"))
 
 @Composable
 private fun CompareRow(onOpenCompare: () -> Unit) {

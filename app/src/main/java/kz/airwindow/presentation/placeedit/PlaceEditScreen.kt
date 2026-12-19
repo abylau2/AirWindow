@@ -258,6 +258,7 @@ fun PlaceEditScreen(
             initialLon = state.form.lon.trim().replace(',', '.').toDoubleOrNull(),
             onPick = { lat, lon -> onEvent(PlaceEditEvent.MapPicked(lat, lon)) },
             onDismiss = { onEvent(PlaceEditEvent.CloseMap) },
+            savedPins = state.savedPins,
         )
     }
 
@@ -326,13 +327,13 @@ private fun SavePill(enabled: Boolean, saving: Boolean, onClick: () -> Unit) {
 @Composable
 private fun Hero(state: PlaceEditUiState, modifier: Modifier = Modifier) {
     val form = state.form
-    val seedKey = form.district ?: "${form.lat}|${form.lon}"
+    val seedKey = form.district?.takeIf { it.isNotBlank() } ?: "${form.lat}|${form.lon}"
     Box(modifier) {
         WindowScene(
             hour = state.hour,
             pm25 = null,
             isOpen = false,
-            seed = sceneSeedOf(seedKey),
+            seed = sceneSeedOf(seedKey, form.name, form.district),
             frame = SceneFrame.Glass,
             modifier = Modifier.fillMaxSize(),
         )

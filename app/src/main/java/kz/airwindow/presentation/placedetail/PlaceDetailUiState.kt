@@ -1,9 +1,12 @@
 package kz.airwindow.presentation.placedetail
 
+import kz.airwindow.domain.model.AirGuidance
+import kz.airwindow.domain.model.DayOutlook
 import kz.airwindow.domain.model.Metric
 import kz.airwindow.domain.model.Place
 import kz.airwindow.domain.model.WindowsResult
 import kz.airwindow.presentation.components.UiText
+import java.time.LocalDate
 
 sealed interface PlaceDetailContent {
     data object Loading : PlaceDetailContent
@@ -14,6 +17,9 @@ sealed interface PlaceDetailContent {
         val metric: Metric,
         val limit: Double,
         val windowsResult: WindowsResult,
+        val guidance: AirGuidance,
+        val dayOutlooks: List<DayOutlook>,
+        val today: LocalDate,
         val isRefreshing: Boolean,
     ) : PlaceDetailContent
 }
