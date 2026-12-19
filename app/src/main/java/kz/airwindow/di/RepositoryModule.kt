@@ -11,6 +11,7 @@ import kz.airwindow.data.repository.AirRepositoryImpl
 import kz.airwindow.data.repository.AuthRepositoryImpl
 import kz.airwindow.data.repository.PlaceRepositoryImpl
 import kz.airwindow.data.repository.SettingsRepositoryImpl
+import kz.airwindow.data.repository.WeatherRepositoryImpl
 import kz.airwindow.domain.repository.AirRepository
 import kz.airwindow.domain.repository.AuthRepository
 import kz.airwindow.domain.repository.LocationProvider
@@ -18,6 +19,7 @@ import kz.airwindow.domain.repository.MapLinkResolver
 import kz.airwindow.domain.repository.Notifier
 import kz.airwindow.domain.repository.PlaceRepository
 import kz.airwindow.domain.repository.SettingsRepository
+import kz.airwindow.domain.repository.WeatherRepository
 import javax.inject.Singleton
 
 @Module
@@ -51,4 +53,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMapLinkResolver(impl: OkHttpMapLinkResolver): MapLinkResolver
+
+    @Binds
+    @Singleton
+    abstract fun bindWeatherRepository(impl: WeatherRepositoryImpl): WeatherRepository
 }

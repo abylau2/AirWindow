@@ -2,6 +2,7 @@ package kz.airwindow.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import kz.airwindow.data.local.entity.HourEntity
@@ -47,4 +48,10 @@ interface HourDao {
 
     @Query("DELETE FROM hours WHERE placeId = :placeId")
     suspend fun deleteByPlace(placeId: String)
+
+    @Transaction
+    suspend fun replaceForPlace(placeId: String, hours: List<HourEntity>) {
+        deleteByPlace(placeId)
+        upsertAll(hours)
+    }
 }

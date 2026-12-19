@@ -6,14 +6,20 @@ import kz.airwindow.domain.model.HourPoint
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 
-private val AlmatyZone: ZoneId = ZoneId.of("Asia/Almaty")
+// Kazakhstan permanently switched to UTC+5 in March 2024; fixed offset avoids pre-2024a Android tzdata drift.
+private val AlmatyZone: ZoneId = ZoneOffset.ofHours(5)
 
 fun AirQualityResponse.toHourEntities(
     placeId: String,
     fetchedAt: Long,
 ): List<HourEntity> {
-    val zone = runCatching { ZoneId.of(timezone) }.getOrDefault(AlmatyZone)
+    val zone = if (timezone.equals("Asia/Almaty", ignoreCase = true) || timezone.isBlank()) {
+        AlmatyZone
+    } else {
+        runCatching { ZoneId.of(timezone) }.getOrDefault(AlmatyZone)
+    }
     return hourly.time.mapIndexedNotNull { index, rawTime ->
         val local = runCatching { LocalDateTime.parse(rawTime) }.getOrNull() ?: return@mapIndexedNotNull null
         val epochHour = local.atZone(zone).toInstant().epochSecond / 3600L

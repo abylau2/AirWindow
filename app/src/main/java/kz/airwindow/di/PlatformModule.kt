@@ -11,7 +11,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
-import java.time.ZoneId
+import java.time.ZoneOffset
 import javax.inject.Singleton
 
 @Module
@@ -27,5 +27,5 @@ object PlatformModule {
 
     @Provides
     @Singleton
-    fun provideClock(): Clock = Clock.system(ZoneId.of("Asia/Almaty"))
+    fun provideClock(): Clock = Clock.system(ZoneOffset.ofHours(5))
 }

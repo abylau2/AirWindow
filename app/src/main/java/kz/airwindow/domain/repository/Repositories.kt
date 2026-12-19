@@ -10,6 +10,7 @@ import kz.airwindow.domain.model.Place
 import kz.airwindow.domain.model.ThemeMode
 import kz.airwindow.domain.model.UserSettings
 import kz.airwindow.domain.model.VentWindow
+import kz.airwindow.domain.model.WeatherHour
 import java.time.LocalTime
 
 interface AirRepository {
@@ -59,9 +60,14 @@ interface Notifier {
     )
 
     fun showRawAlert(title: String, body: String, placeId: String? = null)
+    fun showAiringDone(placeName: String, placeId: String? = null)
 }
 
 interface MapLinkResolver {
     /** Раскрывает короткую ссылку; возвращает финальный URL (или строку с координатами из тела страницы). */
     suspend fun expand(url: String): Result<String>
+}
+
+interface WeatherRepository {
+    suspend fun getHourly(place: Place): Result<List<WeatherHour>>
 }

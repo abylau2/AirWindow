@@ -45,8 +45,7 @@ class AirRepositoryImpl @Inject constructor(
                 val response = fetchWithSingleRetry(place)
                 val entities = response.toHourEntities(placeId = place.id, fetchedAt = nowMs)
                 if (entities.isNotEmpty()) {
-                    hourDao.deleteByPlace(place.id)
-                    hourDao.upsertAll(entities)
+                    hourDao.replaceForPlace(place.id, entities)
                 }
                 Result.success(entities.map { it.toDomain() })
             } catch (e: IOException) {

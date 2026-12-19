@@ -1,5 +1,6 @@
 package kz.airwindow.domain.model
 
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
@@ -13,6 +14,7 @@ enum class ThemeMode {
     SYSTEM,
     LIGHT,
     DARK,
+    NEW_YEAR,
 }
 
 data class Place(
@@ -88,6 +90,54 @@ data class WindowsResult(
     val allMissing: Boolean,
 )
 
+enum class AirSeverity {
+    CLEAN,
+    MODERATE,
+    SMOG,
+    HAZARDOUS,
+    UNKNOWN,
+}
+
+data class AirScaleStatus(
+    val severity: AirSeverity,
+    val progress: Float,
+    val whoRatio: Double?,
+    val pm25Approx: Double?,
+)
+
+enum class ActivityKind {
+    VENTILATE,
+    WALK,
+    SPORT,
+    MASK,
+}
+
+enum class ActivityLevel {
+    GOOD,
+    CAUTION,
+    AVOID,
+}
+
+data class ActivityAdvice(
+    val kind: ActivityKind,
+    val level: ActivityLevel,
+    val bestHour: LocalDateTime?,
+)
+
+data class AirGuidance(
+    val scale: AirScaleStatus,
+    val activities: List<ActivityAdvice>,
+)
+
+data class DayOutlook(
+    val date: LocalDate,
+    val minValue: Double,
+    val maxValue: Double,
+    val openHours: Int,
+    val totalHours: Int,
+    val bestWindow: VentWindow?,
+)
+
 data class UserSettings(
     val metric: Metric = Metric.PM25,
     val limitPm25: Double = 15.0,
@@ -143,3 +193,22 @@ sealed interface AppError {
 }
 
 class AppException(val error: AppError, cause: Throwable? = null) : Exception(error.toString(), cause)
+
+data class WeatherHour(
+    val time: LocalDateTime,
+    val temperatureC: Double?,
+    val windMs: Double?,
+    val precipitationMm: Double?,
+    val snowfallCm: Double?,
+)
+
+enum class AiringMode { WIDE, TILT }
+
+data class AiringAdvice(
+    val minutes: Int,
+    val mode: AiringMode,
+    val temperatureC: Double?,
+    val windMs: Double?,
+    val isSnowing: Boolean,
+    val isRaining: Boolean,
+)

@@ -7,6 +7,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import kz.airwindow.BuildConfig
 import kz.airwindow.data.remote.AirQualityApi
+import kz.airwindow.data.remote.WeatherApi
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -57,4 +58,9 @@ object NetworkModule {
     @Singleton
     fun provideAirQualityApi(retrofit: Retrofit): AirQualityApi =
         retrofit.create(AirQualityApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideWeatherApi(retrofit: Retrofit): WeatherApi =
+        retrofit.create(WeatherApi::class.java)
 }

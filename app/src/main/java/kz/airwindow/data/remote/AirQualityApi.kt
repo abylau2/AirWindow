@@ -11,6 +11,6 @@ interface AirQualityApi {
         @Query("longitude") longitude: Double,
         @Query("hourly") hourly: String = "pm2_5,pm10,us_aqi",
         @Query("timezone") timezone: String = "Asia/Almaty",
-        @Query("forecast_days") forecastDays: Int = 2,
+        @Query("forecast_days") forecastDays: Int = 3,
     ): AirQualityResponse
 }
