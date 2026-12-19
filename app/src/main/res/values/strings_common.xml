@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_loading_sky">Смотрю на небо…</string>
+    <string name="common_perm_preview_app">AirWindow · сейчас</string>
+    <string name="common_perm_preview_title">Можно открыть окно — Дом</string>
+    <string name="common_perm_preview_body">Воздух чистый до 13:00, 12 мкг/м³</string>
+    <string name="common_perm_preview_open">Открыл</string>
+    <string name="common_perm_preview_remind">Напомнить в 14:00</string>
+</resources>

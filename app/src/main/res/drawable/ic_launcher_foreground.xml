@@ -3,31 +3,32 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Minimalist open window frame with flowing clean air lines -->
     <path
         android:fillColor="#00000000"
         android:pathData="M32,32h44v44h-44z"
-        android:strokeWidth="4.5"
-        android:strokeColor="#F4F2ED"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FFFFFF"
         android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#6FCB9A"
-        android:pathData="M34,34h20v40h-20z" />
     <path
         android:fillColor="#00000000"
         android:pathData="M54,32v44"
-        android:strokeWidth="4"
-        android:strokeColor="#F4F2ED" />
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M60,46c5,-4 10,4 15,0"
-        android:strokeWidth="3.5"
-        android:strokeColor="#D6EBDD"
-        android:strokeLineCap="round" />
+        android:pathData="M58,43h14v-8h-14z M72,35l4,-4"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M60,57c5,-4 10,4 15,0"
-        android:strokeWidth="3.5"
-        android:strokeColor="#D6EBDD"
-        android:strokeLineCap="round" />
+        android:pathData="M34,74l12,-20l8,12l6,-8l14,16"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,54l-5,8l3,-2l2,3l3,-3l2,2z" />
 </vector>

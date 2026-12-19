@@ -6,81 +6,80 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// M3 palette from AirWindow_GRADING_PLAN.md §8.1
-val PrimaryLight = Color(0xFF1F5F4A)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFD6EBDD)
-val OnPrimaryContainerLight = Color(0xFF0A3326)
-val BackgroundLight = Color(0xFFF4F2ED)
-val SurfaceLight = Color(0xFFFBFAF7)
-val SurfaceVariantLight = Color(0xFFE7E4DC)
-val OnSurfaceLight = Color(0xFF16191C)
-val OnSurfaceVariantLight = Color(0xFF5E645F)
-val OutlineLight = Color(0xFFCFCBC0)
-val ErrorLight = Color(0xFFB3261E)
-val OnErrorLight = Color(0xFFFFFFFF)
-
-val PrimaryDark = Color(0xFF6FCB9A)
-val OnPrimaryDark = Color(0xFF00382A)
-val PrimaryContainerDark = Color(0xFF1B4A3A)
-val OnPrimaryContainerDark = Color(0xFFD6EBDD)
-val BackgroundDark = Color(0xFF0F1311)
-val SurfaceDark = Color(0xFF171C19)
-val SurfaceVariantDark = Color(0xFF232A26)
-val OnSurfaceDark = Color(0xFFE8EAE5)
-val OnSurfaceVariantDark = Color(0xFF9AA19B)
-val OutlineDark = Color(0xFF38403B)
-val ErrorDark = Color(0xFFE0735A)
-val OnErrorDark = Color(0xFF2D0A04)
+// «Небо и смог» (DESIGN.md §2): синее небо = чисто/можно, охра смога = грязно. Красный только для удаления и ошибок.
+private val SkyLight = Color(0xFF2F6FDB)
+private val SkyDark = Color(0xFF8DB4FF)
+private val SmogLight = Color(0xFF8C6B45)
+private val SmogDark = Color(0xFFC9A77F)
 
 val AirLightColorScheme = lightColorScheme(
-    primary = PrimaryLight,
-    onPrimary = OnPrimaryLight,
-    primaryContainer = PrimaryContainerLight,
-    onPrimaryContainer = OnPrimaryContainerLight,
-    secondary = PrimaryLight,
-    onSecondary = OnPrimaryLight,
-    secondaryContainer = PrimaryContainerLight,
-    onSecondaryContainer = OnPrimaryContainerLight,
-    background = BackgroundLight,
-    onBackground = OnSurfaceLight,
-    surface = SurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    surfaceContainerLow = SurfaceLight,
-    surfaceContainer = SurfaceVariantLight,
-    surfaceContainerHigh = Color(0xFFDFDCD3),
-    outline = OutlineLight,
-    outlineVariant = Color(0xFFDCD8CE),
-    error = ErrorLight,
-    onError = OnErrorLight,
+    primary = SkyLight,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDCE7FF),
+    onPrimaryContainer = Color(0xFF0A2A63),
+    secondary = Color(0xFF4A5F85),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFDCE3F2),
+    onSecondaryContainer = Color(0xFF14203A),
+    tertiary = SmogLight,
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFF1E4D3),
+    onTertiaryContainer = Color(0xFF3A2A16),
+    background = Color(0xFFF7F8FA),
+    onBackground = Color(0xFF141A22),
+    surface = Color(0xFFF7F8FA),
+    onSurface = Color(0xFF141A22),
+    surfaceVariant = Color(0xFFE1E5EA),
+    onSurfaceVariant = Color(0xFF5A6472),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF0F2F5),
+    surfaceContainer = Color(0xFFE9ECF0),
+    surfaceContainerHigh = Color(0xFFE1E5EA),
+    surfaceContainerHighest = Color(0xFFD9DEE4),
+    outline = Color(0xFF7B8592),
+    outlineVariant = Color(0xFFD3D8E0),
+    error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B),
 )
 
 val AirDarkColorScheme = darkColorScheme(
-    primary = PrimaryDark,
-    onPrimary = OnPrimaryDark,
-    primaryContainer = PrimaryContainerDark,
-    onPrimaryContainer = OnPrimaryContainerDark,
-    secondary = PrimaryDark,
-    onSecondary = OnPrimaryDark,
-    secondaryContainer = PrimaryContainerDark,
-    onSecondaryContainer = OnPrimaryContainerDark,
-    background = BackgroundDark,
-    onBackground = OnSurfaceDark,
-    surface = SurfaceDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
-    surfaceContainerLow = SurfaceDark,
-    surfaceContainer = SurfaceVariantDark,
-    surfaceContainerHigh = Color(0xFF2C3530),
-    outline = OutlineDark,
-    outlineVariant = Color(0xFF2C342F),
-    error = ErrorDark,
-    onError = OnErrorDark,
+    primary = SkyDark,
+    onPrimary = Color(0xFF0A2A63),
+    primaryContainer = Color(0xFF1C3F86),
+    onPrimaryContainer = Color(0xFFDCE7FF),
+    secondary = Color(0xFFB4C4E4),
+    onSecondary = Color(0xFF1E2E4B),
+    secondaryContainer = Color(0xFF34466A),
+    onSecondaryContainer = Color(0xFFDCE3F2),
+    tertiary = SmogDark,
+    onTertiary = Color(0xFF3A2A16),
+    tertiaryContainer = Color(0xFF3D3022),
+    onTertiaryContainer = Color(0xFFF1E4D3),
+    background = Color(0xFF0E1116),
+    onBackground = Color(0xFFE3E7EE),
+    surface = Color(0xFF0E1116),
+    onSurface = Color(0xFFE3E7EE),
+    surfaceVariant = Color(0xFF252B34),
+    onSurfaceVariant = Color(0xFF9AA4B2),
+    surfaceContainerLowest = Color(0xFF090B0F),
+    surfaceContainerLow = Color(0xFF161A20),
+    surfaceContainer = Color(0xFF1C2129),
+    surfaceContainerHigh = Color(0xFF252B34),
+    surfaceContainerHighest = Color(0xFF2E3540),
+    outline = Color(0xFF5E6878),
+    outlineVariant = Color(0xFF2A313B),
+    error = Color(0xFFF2B8B5),
+    onError = Color(0xFF601410),
+    errorContainer = Color(0xFF8C1D18),
+    onErrorContainer = Color(0xFFF9DEDC),
 )
 
+/**
+ * Смысловые цвета воздуха. Имена open/closed/warn/bad сохранены, чтобы не ломать вызовы:
+ * open — можно открыть (небо), closed/warn/bad — оттенки смога.
+ */
 @Immutable
 data class ExtendedColors(
     val open: Color,
@@ -88,22 +87,28 @@ data class ExtendedColors(
     val closed: Color,
     val warn: Color,
     val bad: Color,
+    val smogSoft: Color,
+    val glow: Color,
 )
 
 val LightExtendedColors = ExtendedColors(
-    open = Color(0xFF3FA66B),
-    openContainer = Color(0xFFD6EBDD),
-    closed = Color(0xFF8C8F8A),
-    warn = Color(0xFFC99A2E),
-    bad = Color(0xFFB5482F),
+    open = SkyLight,
+    openContainer = Color(0xFFDCE7FF),
+    closed = SmogLight.copy(alpha = 0.42f),
+    warn = SmogLight,
+    bad = Color(0xFF6E4F2E),
+    smogSoft = Color(0xFFF1E4D3),
+    glow = Color(0xFF9CC2FF),
 )
 
 val DarkExtendedColors = ExtendedColors(
-    open = Color(0xFF58C487),
-    openContainer = Color(0xFF1B4A3A),
-    closed = Color(0xFF6B706B),
-    warn = Color(0xFFE0B54F),
-    bad = Color(0xFFE0735A),
+    open = SkyDark,
+    openContainer = Color(0xFF1C3F86),
+    closed = SmogDark.copy(alpha = 0.42f),
+    warn = SmogDark,
+    bad = Color(0xFFE0C09A),
+    smogSoft = Color(0xFF3D3022),
+    glow = Color(0xFF9CC2FF),
 )
 
 val LocalExtendedColors = staticCompositionLocalOf { LightExtendedColors }
