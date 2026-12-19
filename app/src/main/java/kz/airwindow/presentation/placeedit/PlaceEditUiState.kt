@@ -28,6 +28,10 @@ data class PlaceEditUiState(
     val savedDone: Boolean = false,
     val discardConfirmed: Boolean = false,
     val hour: Float = 12f,
+    val linkText: String = "",
+    val isResolvingLink: Boolean = false,
+    val linkError: UiText? = null,
+    val showMap: Boolean = false,
 ) {
     val canSave: Boolean
         get() = form.name.isNotBlank() &&
@@ -53,4 +57,9 @@ sealed interface PlaceEditEvent {
     data object ConfirmDiscard : PlaceEditEvent
     data object DismissDiscard : PlaceEditEvent
     data object SnackbarShown : PlaceEditEvent
+    data class LinkChanged(val value: String) : PlaceEditEvent
+    data object ApplyLink : PlaceEditEvent
+    data object OpenMap : PlaceEditEvent
+    data object CloseMap : PlaceEditEvent
+    data class MapPicked(val lat: Double, val lon: Double) : PlaceEditEvent
 }

@@ -31,4 +31,9 @@
     <string name="placeedit_v3_discard_text">Изменения пропадут.</string>
     <string name="placeedit_v3_discard_confirm">Закрыть</string>
     <string name="placeedit_v3_discard_dismiss">Продолжить</string>
+    <string name="placeedit_link_label">Ссылка из 2ГИС, Google или Яндекс Карт</string>
+    <string name="placeedit_link_apply_cd">Подставить координаты из ссылки</string>
+    <string name="placeedit_link_error">Не нашёл координаты. Скопируйте ссылку через «Поделиться» в приложении карт</string>
+    <string name="placeedit_link_done">Координаты из ссылки подставлены</string>
+    <string name="placeedit_on_map">На карте</string>
 </resources>

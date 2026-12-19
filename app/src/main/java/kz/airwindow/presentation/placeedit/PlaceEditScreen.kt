@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +37,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import kz.airwindow.presentation.components.scene.MapPickerDialog
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -243,6 +252,15 @@ fun PlaceEditScreen(
         )
     }
 
+    if (state.showMap) {
+        MapPickerDialog(
+            initialLat = state.form.lat.trim().replace(',', '.').toDoubleOrNull(),
+            initialLon = state.form.lon.trim().replace(',', '.').toDoubleOrNull(),
+            onPick = { lat, lon -> onEvent(PlaceEditEvent.MapPicked(lat, lon)) },
+            onDismiss = { onEvent(PlaceEditEvent.CloseMap) },
+        )
+    }
+
     if (state.showLocationRationale) {
         PermissionRationaleDialog(
             title = stringResource(R.string.edit_location_rationale_title),
@@ -390,28 +408,71 @@ private fun FormContent(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        Text(
+            text = stringResource(R.string.placeedit_v3_coords_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            Text(
-                text = stringResource(R.string.placeedit_v3_coords_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(
+            FilledTonalButton(
+                onClick = { onEvent(PlaceEditEvent.OpenMap) },
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(Sizes.touchTarget),
+            ) {
+                Icon(Icons.Outlined.Map, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.placeedit_on_map), maxLines = 1, softWrap = false)
+            }
+            FilledTonalButton(
                 onClick = onDetect,
                 enabled = !state.isLocating,
-                modifier = Modifier.height(Sizes.touchTarget),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(Sizes.touchTarget),
             ) {
                 if (state.isLocating) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(Spacing.s))
+                } else {
+                    Icon(Icons.Outlined.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
-                Text(stringResource(R.string.placeedit_v3_detect))
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.placeedit_v3_detect), maxLines = 1, softWrap = false)
             }
         }
+
+        AirTextField(
+            value = state.linkText,
+            onValueChange = { onEvent(PlaceEditEvent.LinkChanged(it)) },
+            label = stringResource(R.string.placeedit_link_label),
+            error = state.linkError?.asString(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+            keyboardActions = KeyboardActions(onGo = { onEvent(PlaceEditEvent.ApplyLink) }),
+            leadingIcon = {
+                Icon(Icons.Outlined.Link, contentDescription = null)
+            },
+            trailingIcon = {
+                if (state.isResolvingLink) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else if (state.linkText.isNotBlank()) {
+                    IconButton(
+                        onClick = { onEvent(PlaceEditEvent.ApplyLink) },
+                        modifier = Modifier.size(Sizes.touchTarget),
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.ArrowForward,
+                            contentDescription = stringResource(R.string.placeedit_link_apply_cd),
+                        )
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         if (state.locationDeniedNotice) {
             Text(
@@ -448,7 +509,12 @@ private fun FormContent(
                 modifier = Modifier.weight(1f),
             )
         }
-        Spacer(Modifier.height(Spacing.l))
+        Spacer(
+            Modifier
+                .navigationBarsPadding()
+                .imePadding()
+                .height(Spacing.l),
+        )
     }
 }
 

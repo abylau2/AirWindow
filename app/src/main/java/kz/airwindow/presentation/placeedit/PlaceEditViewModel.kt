@@ -16,6 +16,7 @@ import kz.airwindow.domain.model.PlaceValidationResult.NameError
 import kz.airwindow.domain.repository.LocationProvider
 import kz.airwindow.domain.usecase.place.AddPlaceUseCase
 import kz.airwindow.domain.usecase.place.GetPlaceUseCase
+import kz.airwindow.domain.usecase.place.ResolveMapLinkUseCase
 import kz.airwindow.domain.usecase.place.UpdatePlaceUseCase
 import kz.airwindow.domain.usecase.place.ValidatePlaceUseCase
 import kz.airwindow.domain.usecase.settings.SetSelectedPlaceUseCase
@@ -37,6 +38,7 @@ class PlaceEditViewModel @Inject constructor(
     private val validatePlace: ValidatePlaceUseCase,
     private val setSelectedPlace: SetSelectedPlaceUseCase,
     private val locationProvider: LocationProvider,
+    private val resolveMapLink: ResolveMapLinkUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -127,6 +129,18 @@ class PlaceEditViewModel @Inject constructor(
                 }
             }
             PlaceEditEvent.Save -> save()
+            is PlaceEditEvent.LinkChanged -> {
+                val pasted = "://" in event.value && "://" !in _state.value.linkText
+                _state.update { it.copy(linkText = event.value, linkError = null) }
+                // Вставили ссылку целиком — сразу ищем в ней координаты, без лишнего нажатия.
+                if (pasted) applyLink()
+            }
+            PlaceEditEvent.ApplyLink -> applyLink()
+            PlaceEditEvent.OpenMap -> _state.update { it.copy(showMap = true) }
+            PlaceEditEvent.CloseMap -> _state.update { it.copy(showMap = false) }
+            is PlaceEditEvent.MapPicked -> _state.update {
+                it.copy(showMap = false).withCoordinates(event.lat, event.lon)
+            }
             PlaceEditEvent.RequestBack -> {
                 if (_state.value.isDirty) {
                     _state.update { it.copy(showDiscardDialog = true) }
@@ -228,6 +242,42 @@ class PlaceEditViewModel @Inject constructor(
             )
         }
     }
+
+    private fun applyLink() {
+        val text = _state.value.linkText.trim()
+        if (text.isEmpty() || _state.value.isResolvingLink) return
+        viewModelScope.launch {
+            _state.update { it.copy(isResolvingLink = true, linkError = null) }
+            resolveMapLink(text).fold(
+                onSuccess = { coords ->
+                    _state.update {
+                        it.copy(
+                            isResolvingLink = false,
+                            linkText = "",
+                            snackbar = UiText.StringResource(R.string.placeedit_link_done),
+                        ).withCoordinates(coords.lat, coords.lon)
+                    }
+                },
+                onFailure = {
+                    _state.update {
+                        it.copy(
+                            isResolvingLink = false,
+                            linkError = UiText.StringResource(R.string.placeedit_link_error),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    private fun PlaceEditUiState.withCoordinates(lat: Double, lon: Double) = copy(
+        form = form.copy(lat = formatPrecise(lat), lon = formatPrecise(lon), district = null),
+        latError = null,
+        lonError = null,
+    )
+
+    private fun formatPrecise(value: Double): String =
+        String.format(Locale.US, "%.5f", value)
 
     private fun formatCoord(value: Double): String =
         String.format(Locale.US, "%.3f", value)
