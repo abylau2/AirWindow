@@ -40,7 +40,7 @@
 
 ## Скачать APK
 
-Debug APK: GitHub Releases → app-debug.apk (TODO ссылка)
+Debug APK: https://github.com/abylau2/AirWindow/releases/tag/v1.0
 
 Сборка локально:
 
