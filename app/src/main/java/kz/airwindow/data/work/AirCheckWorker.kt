@@ -6,7 +6,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.flow.first
+import kz.airwindow.presentation.widget.AirWidget
 import kz.airwindow.domain.repository.Notifier
 import kz.airwindow.domain.repository.PlaceRepository
 import kz.airwindow.domain.repository.SettingsRepository
@@ -15,7 +17,6 @@ import kz.airwindow.domain.usecase.air.RefreshForecastUseCase
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.ZoneId
 
 @HiltWorker
 class AirCheckWorker @AssistedInject constructor(
@@ -37,7 +38,7 @@ class AirCheckWorker @AssistedInject constructor(
         }
 
         val places = placeRepository.observeAll().first().filter { it.notify }
-        val now = LocalDateTime.now(clock.withZone(ZoneId.of("Asia/Almaty")))
+        val now = LocalDateTime.now(clock)
 
         places.forEach { place ->
             val hours = refreshForecast(place, force = false).getOrNull() ?: return@forEach
@@ -55,6 +56,7 @@ class AirCheckWorker @AssistedInject constructor(
                 settingsRepository.setLastNotifiedWindowStart(place.id, key)
             }
         }
+        runCatching { AirWidget().updateAll(applicationContext) }
         return Result.success()
     }
 

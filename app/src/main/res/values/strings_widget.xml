@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">AirWindow — окно</string>
+    <string name="widget_description">Когда можно проветрить</string>
+    <string name="widget_status_clean">Чисто</string>
+    <string name="widget_status_moderate">Умеренно</string>
+    <string name="widget_status_smog">Смог</string>
+    <string name="widget_status_hazardous">Опасно</string>
+    <string name="widget_status_unknown">Нет данных</string>
+    <string name="widget_window_range">Окно %1$s–%2$s</string>
+    <string name="widget_open_now">Можно открыть сейчас · до %1$s</string>
+    <string name="widget_no_windows">Сегодня окон нет</string>
+    <string name="widget_no_place">Добавьте место</string>
+    <string name="widget_unit_pm25">PM2.5 µg/m³</string>
+    <string name="widget_unit_aqi">US AQI</string>
+    <string name="widget_empty_value">—</string>
+    <string name="widget_name_short">AirWindow</string>
+</resources>
